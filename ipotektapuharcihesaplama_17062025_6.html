@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İpotek Tapu Harcı Hesaplama Programı</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter & Montserrat for titles -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Global box-sizing for consistent layout */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        /* Custom Color Palette */
+        :root {
+            --color-primary: #1A2A4F; /* Deep Navy Blue */
+            --color-secondary: #0D9488; /* Teal */
+            --color-secondary-dark: #0f766e; /* Darker Teal for hover */
+            --color-accent: #FF8C00; /* Bright Orange */
+            --color-accent-rgb: 255, 140, 0; /* RGB for orange for rgba() usage */
+            --color-light-bg: #f8fafc; /* Light off-white */
+            --color-white: #ffffff;
+            --color-text-dark: #2d3748;
+            --color-text-medium: #475569;
+            --color-text-light: #64748b;
+            --color-border: #cbd5e1;
+            --color-info-bg: #fffbeb;
+            --color-info-border: #fde68a;
+            --color-info-text: #b45309;
+            --color-error-text: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-light-bg);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 2.5rem; /* Overall padding */
+            position: relative; /* For absolute positioning of branding */
+        }
+
+        /* Container for the main application */
+        .container-wrapper {
+            background-color: var(--color-white);
+            padding: 2.5rem;
+            border-radius: 1.5rem; /* More rounded */
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 10px 20px rgba(0, 0, 0, 0.08); /* Deeper, softer shadow */
+            max-width: 800px; /* Wider container */
+            width: 100%;
+            border: 1px solid var(--color-border);
+            overflow: hidden;
+            display: flex; /* Use flex for internal layout */
+            flex-direction: column; /* Stack elements vertically */
+            gap: 1.5rem; /* Space between major sections */
+        }
+
+        /* Top Left Branding / Logo */
+        .top-left-branding {
+            position: absolute;
+            top: 2.5rem; /* Aligned with body padding */
+            left: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: linear-gradient(90deg, var(--color-primary), #36466f); /* Gradient background */
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        .top-left-branding:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3);
+        }
+        .branding-image {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--color-accent); /* Accent border around image */
+        }
+        .branding-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: transparent;
+            background-image: linear-gradient(45deg, var(--color-accent), #FFD700); /* Orange to Gold gradient */
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Header (Main Title) */
+        .header-main {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-top: 1rem; /* Space from top branding if not absolute */
+        }
+        .header-main h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.2rem; /* Slightly smaller for this title, bold */
+            font-weight: 800;
+            color: var(--color-primary); /* Use primary color */
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Main Form Section */
+        .form-section {
+            display: grid;
+            grid-template-columns: 1fr; /* Single column by default */
+            gap: 1.5rem; /* Space between input groups */
+            margin-bottom: 2rem;
+        }
+        @media (min-width: 768px) { /* Two columns on medium screens and up */
+            .form-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .full-width-input { /* For elements that should span full width in a grid */
+                grid-column: 1 / -1;
+            }
+        }
+
+        .input-group {
+            margin-bottom: 0; /* Managed by grid gap */
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 0.6rem; /* Increased space below label */
+            font-weight: 600;
+            color: var(--color-text-medium);
+            font-size: 0.95rem; /* Slightly larger label font */
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.9rem 1.1rem; /* Increased padding */
+            border: 2px solid var(--color-border); /* Slightly thicker border */
+            border-radius: 0.75rem; /* More rounded */
+            font-size: 1.05rem; /* Slightly larger font */
+            color: var(--color-text-dark);
+            background-color: var(--color-white);
+            transition: all 0.3s ease-in-out;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--color-secondary); /* Teal focus */
+            box-shadow: 0 0 0 4px rgba(var(--color-secondary-dark), 0.25); /* Teal focus ring */
+            background-color: var(--color-white);
+        }
+        .input-field[readonly] {
+            background-color: #e2e8f0; /* Gray-200 */
+            color: #4a5568; /* Gray-600 */
+            cursor: default;
+            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Style for passively disabled input fields */
+        .input-field.passive {
+            background-color: #f0f4f8; /* Lighter gray background */
+            color: #94a3b8; /* Lighter text color */
+            cursor: not-allowed;
+            border-color: #cbd5e1;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            margin-top: 0.75rem; /* More space above radios */
+        }
+        .radio-group input[type="radio"] {
+            width: auto;
+            margin-right: 0.5rem;
+            transform: scale(1.2); /* Slightly larger radio buttons */
+        }
+        .radio-group label {
+            margin-bottom: 0; /* No bottom margin for radio labels */
+            font-size: 1rem;
+            color: var(--color-text-dark);
+            font-weight: 500;
+        }
+
+        /* Calculate Button */
+        .calculate-btn {
+            background-color: var(--color-secondary); /* Teal */
+            background-image: linear-gradient(to right, var(--color-secondary), var(--color-secondary-dark));
+            color: var(--color-white);
+            padding: 1.25rem 2.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 10px 20px rgba(var(--color-secondary-dark), 0.3);
+            border: none;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem; /* Space from inputs above */
+        }
+        .calculate-btn:hover {
+            background-image: linear-gradient(to right, var(--color-secondary-dark), var(--color-secondary));
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(var(--color-secondary-dark), 0.4);
+        }
+        .calculate-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 6px 15px rgba(var(--color-secondary-dark), 0.2);
+        }
+
+        /* Results Section */
+        .results-section {
+            background-color: #e6f3ff; /* Lighter blue */
+            border: 1px solid #99c2ff; /* Medium blue border */
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            margin-top: 2rem; /* Space from button */
+            animation: fadeIn 0.8s ease-out; /* Fade-in animation */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem; /* More space between items */
+            padding: 0.8rem 1rem;
+            background-color: #d1ecfd; /* Even lighter blue */
+            border: 1px solid #a8d5ff;
+            border-radius: 0.75rem;
+        }
+        .result-label {
+            font-weight: 600;
+            color: var(--color-primary); /* Use primary blue for labels */
+            font-size: 0.95rem;
+        }
+        .result-value {
+            font-family: 'Montserrat', sans-serif; /* Use Montserrat for values */
+            font-weight: 800;
+            color: var(--color-accent); /* Accent orange for values */
+            font-size: 1.3rem; /* Larger value font */
+            text-align: right;
+        }
+
+        /* Info Box */
+        .info-box {
+            background-color: var(--color-info-bg);
+            border: 1px solid var(--color-info-border);
+            color: var(--color-info-text);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            margin-top: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            line-height: 1.6;
+        }
+        .info-box strong {
+            color: #8a3300; /* Darker info text */
+        }
+        .info-box ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-top: 0.75rem;
+        }
+        .info-box li {
+            margin-bottom: 0.4rem;
+        }
+
+        /* Footer */
+        .footer-info {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--color-text-light);
+            margin-top: 2.5rem; /* More space from info box */
+            line-height: 1.6;
+            padding-top: 1.5rem;
+            border-top: 1px dashed var(--color-border);
+        }
+        .footer-info strong {
+            color: var(--color-primary);
+            font-weight: 700;
+        }
+        .footer-info .contact-link {
+            color: var(--color-secondary);
+            font-weight: 700;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        .footer-info .contact-link:hover {
+            color: var(--color-secondary-dark);
+            text-decoration: underline;
+        }
+
+        /* Error Messages */
+        .error-message {
+            color: var(--color-error-text);
+            font-size: 0.85rem;
+            margin-top: 0.4rem;
+            text-align: left; /* Align left with input */
+            font-weight: 500;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 640px) { /* Small screens (mobile) */
+            body {
+                padding: 1.5rem;
+            }
+            .top-left-branding {
+                top: 1rem;
+                left: 1rem;
+                padding: 0.6rem 1rem;
+                gap: 0.5rem;
+                flex-direction: column; /* Stack image and text vertically on small screens */
+                align-items: flex-start; /* Align items to the start */
+            }
+            .branding-image {
+                width: 40px;
+                height: 40px;
+            }
+            .branding-text {
+                font-size: 0.9rem;
+            }
+            .container-wrapper {
+                padding: 1.5rem;
+                border-radius: 1rem;
+            }
+            .header-main h1 {
+                font-size: 1.8rem;
+            }
+            .input-group label {
+                font-size: 0.9rem;
+            }
+            .input-field {
+                padding: 0.75rem 1rem;
+                font-size: 1rem;
+            }
+            .calculate-btn {
+                padding: 1rem 1.5rem;
+                font-size: 1.1rem;
+            }
+            .results-section {
+                padding: 1rem;
+                border-radius: 0.75rem;
+            }
+            .result-item {
+                padding: 0.6rem 0.8rem;
+                flex-direction: column; /* Stack label and value vertically on small screens */
+                align-items: flex-start;
+                gap: 0.3rem;
+            }
+            .result-value {
+                font-size: 1.15rem;
+            }
+            .info-box {
+                padding: 1rem;
+                font-size: 0.8rem;
+                border-radius: 0.75rem;
+            }
+            .info-box ul {
+                padding-left: 1.2rem;
+            }
+            .footer-info {
+                font-size: 0.7rem;
+                padding-top: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top-Left Branding / Logo -->
+    <div class="top-left-branding">
+        <img src="https://placehold.co/50x50/1A2A4F/FF8C00?text=MA" alt="Mehmet AYDOĞDU Profil" class="branding-image" onerror="this.onerror=null;this.src='https://placehold.co/50x50/cccccc/333333?text=Profil';">
+        <span class="branding-text">Mehmet AYDOĞDU Paylaşım Sayfası</span>
+    </div>
+
+    <div class="container-wrapper">
+        <!-- Main Header -->
+        <div class="header-main">
+            <h1>İpotek Tapu Harcı Hesaplama Programı</h1>
+        </div>
+
+        <!-- Main Form Section -->
+        <div class="space-y-5 mb-6">
+            <div class="input-group full-width-input"> <!-- Always full width for selection -->
+                <label for="mortgageBeneficiary">İpotek Lehtarı:</label>
+                <select id="mortgageBeneficiary" class="input-field">
+                    <option value="">Lütfen Seçiniz</option>
+                    <option value="bankaFinans">Banka ve Finans Kurumları</option>
+                    <option value="oyakbank">Oyakbank</option>
+                    <option value="sirket">Ticaret Şirketi</option>
+                    <option value="gercekKisi">Gerçek Kişi</option>
+                </select>
+                <p id="mortgageBeneficiaryError" class="error-message hidden">Lütfen ipotek lehtarını seçiniz.</p>
+            </div>
+
+            <div class="input-group">
+                <label for="registeredCreditAmount">Tescil Edilecek Kredi Miktarı (₺):</label>
+                <input type="text" id="registeredCreditAmount" placeholder="Tescil edilecek kredi tutarını girin" class="input-field">
+            </div>
+
+            <div id="usedCreditAmountSection" class="input-group hidden">
+                <label for="usedCreditAmount">Kullanılan Kredi Tutarı (₺):</label>
+                <input type="text" id="usedCreditAmount" placeholder="Kullanılan kredi tutarını girin" class="input-field passive" readonly>
+            </div>
+
+            <div id="isMerchantSection" class="input-group hidden full-width-input"> <!-- Full width for radio buttons if grid is 2-col -->
+                <label>Tacir mi?</label>
+                <div class="radio-group">
+                    <input type="radio" id="isMerchantYes" name="isMerchant" value="yes">
+                    <label for="isMerchantYes">Evet</label>
+                    <input type="radio" id="isMerchantNo" name="isMerchant" value="no">
+                    <label for="isMerchantNo">Hayır</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calculate Button -->
+        <button onclick="calculateMortgageFees()" class="calculate-btn">Hesapla</button>
+
+        <!-- Results Section -->
+        <div id="results" class="results-section hidden">
+            <div class="result-item">
+                <span class="result-label">Hesaplanan Tapu Harcı (Binde 4,55):</span>
+                <span class="result-value" id="deedFeeResult"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Hesaplanan Damga Vergisi (Binde 9,48):</span>
+                <span class="result-value" id="stampDutyResult"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Toplam Ödenecek Tutar (Tapu Harcı + Damga Vergisi) (Binde 14,03):</span>
+                <span class="result-value" id="totalPayableAmount"></span>
+            </div>
+        </div>
+
+        <!-- Important Info Box -->
+        <div class="info-box">
+            <p><strong>Önemli Bilgilendirme ve Yasal Uyarı:</strong></p>
+            <ul>
+                <li>Bu programdaki hesaplamalar sadece bilgilendirme amaçlı olup, yasal veya mali danışmanlık yerine geçmez.</li>
+                <li>Tapu harcı ve damga vergisi oranları güncel vergi mevzuatına göre değişiklik gösterebilir. Buradaki oranlar sadece örnek ve gösterim amaçlı kullanılmıştır.</li>
+                <li>Belirtilen eşik değerlerin altında kalan hesaplamalarda <strong>nispi 346,10 TL</strong> ücret uygulanmaktadır.</li>
+                <li>
+                    Hesaplamalarda kullanılan eşik değerler:
+                    <ul>
+                        <li><strong>Tapu Harcı (Normal İşlemler için Binde 4,55) Eşik Değeri:</strong> 76.065,93 TL</li>
+                        <li><strong>Tapu Harcı (Tacir için Binde 2,275) Eşik Değeri:</strong> 152.131,87 TL</li>
+                        <li><strong>Damga Vergisi (Binde 9,48) Eşik Değeri:</strong> 36.508,00 TL</li>
+                    </ul>
+                </li>
+                <li>En doğru ve güncel bilgiler için Tapu ve Kadastro Genel Müdürlüğü'nün, Gelir İdaresi Başkanlığı'nın resmi duyurularını takip etmeniz veya bir mali müşavir/hukuk danışmanına başvurmanız şiddetle tavsiye edilir.</li>
+            </ul>
+        </div>
+
+        <!-- Footer Info -->
+        <div class="footer-info">
+            <p>Hazırlayan: <strong>Mehmet AYDOĞDU</strong> - Suşehri Tapu Müdürü</p>
+            <p>Görüş-Öneri ve Şikayet İçin İp: <a href="mailto:83461110@example.com" class="contact-link">83461110</a></p>
+            <p>&copy; 2025 Tüm Hakları Saklıdır.</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM elementlerinin referansları
+        const registeredCreditAmountInput = document.getElementById('registeredCreditAmount');
+        const usedCreditAmountInput = document.getElementById('usedCreditAmount');
+        const usedCreditAmountSection = document.getElementById('usedCreditAmountSection');
+        const mortgageBeneficiarySelect = document.getElementById('mortgageBeneficiary');
+        const isMerchantSection = document.getElementById('isMerchantSection');
+        const isMerchantYesRadio = document.getElementById('isMerchantYes');
+        const isMerchantNoRadio = document.getElementById('isMerchantNo');
+        const deedFeeResultSpan = document.getElementById('deedFeeResult');
+        const stampDutyResultSpan = document.getElementById('stampDutyResult');
+        const totalPayableAmountSpan = document.getElementById('totalPayableAmount');
+        const resultsDiv = document.getElementById('results');
+
+        // Hata mesajı elementlerinin referansları (şimdilik sadece seçim hatası bırakıldı)
+        const mortgageBeneficiaryError = document.getElementById('mortgageBeneficiaryError');
+
+        // Sabit oranlar
+        const TAPU_HARCI_BINDE_4_55 = 0.00455; // Binde 4,55
+        const DAMGA_VERGISI_BINDE_9_48 = 0.00948; // Binde 9,48
+        const TAPU_HARCI_BINDE_2_275 = 0.002275; // Ticaret Şirketi (Tacir) için Binde 2,275
+
+        // Eşik Değerler ve Minimum Sabit Ücret
+        const MINIMUM_SABIT_UCRET = 346.10; // Tüm eşik altı durumlar için sabit ücret
+
+        // Eşik değerler: Eğer hesaplanan tutar bu değerin altındaysa minimum sabit ücret uygulanır.
+        // Bu eşik değerler, aslında minimum sabit ücretin oranlara bölünmesiyle elde edilen limitlerdir.
+        // Bilgilendirme metninde bu değerler belirtildiği için sabit bırakıldı.
+        const TAPU_HARCI_ESIK_DEGER_NORMAL = 76065.93; // Normal Tapu Harcı için (Binde 4,55)
+        const TAPU_HARCI_ESIK_DEGER_TACIR = 152131.87; // Tacir için Tapu Harcı (Binde 2,275)
+        const DAMGA_VERGISI_ESIK_DEGER = 36508.00; // Damga Vergisi için
+
+        // Sayı girişi için formatlama fonksiyonu (binlik ayraçları ve ondalık)
+        function formatNumberInputDisplay(inputElement) {
+            let value = inputElement.value.replace(/[^\d,]/g, ''); // Sadece rakam ve virgül kalsın
+            let parts = value.split(',');
+
+            let integerPart = parts[0];
+            if (integerPart.length > 1 && integerPart.startsWith('0')) {
+                integerPart = parseInt(integerPart, 10).toString();
+            }
+            integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+            let decimalPart = parts.length > 1 ? ',' + parts[1].substring(0, 2) : '';
+
+            inputElement.value = integerPart + decimalPart;
+        }
+
+        // Giriş doğrulaması (Boş veya negatif kontrolü)
+        function isValidNumberInput(inputElement) {
+            let rawValue = inputElement.value.replace(/\./g, '').replace(',', '.');
+            const value = parseFloat(rawValue);
+            return inputElement.value.trim() !== '' && !isNaN(value) && value >= 0;
+        }
+
+        // İpotek Lehtarı seçimine göre "Tacir mi?" ve "Kullanılan Kredi Tutarı" bölümlerini göster/gizle
+        mortgageBeneficiarySelect.addEventListener('change', function() {
+            const selectedValue = this.value;
+
+            // Tacir mi? bölümü yönetimi
+            if (selectedValue === 'sirket') {
+                isMerchantSection.classList.remove('hidden');
+            } else {
+                isMerchantSection.classList.add('hidden');
+                isMerchantYesRadio.checked = false;
+                isMerchantNoRadio.checked = false;
+            }
+
+            // Kullanılan Kredi Tutarı bölümü yönetimi
+            if (selectedValue === 'oyakbank') {
+                usedCreditAmountSection.classList.remove('hidden');
+                usedCreditAmountInput.removeAttribute('readonly');
+                usedCreditAmountInput.classList.remove('passive');
+            } else {
+                usedCreditAmountSection.classList.add('hidden'); // Gizle
+                usedCreditAmountInput.value = ''; // Alanı temizle
+                usedCreditAmountInput.setAttribute('readonly', true); // Pasif yap
+                usedCreditAmountInput.classList.add('passive'); // Stilini değiştir
+            }
+
+            // Seçim değiştiğinde sonuçları gizle ve hata mesajını gizle
+            resultsDiv.classList.add('hidden');
+            mortgageBeneficiaryError.classList.add('hidden');
+        });
+
+        // "Tacir mi?" radyo butonlarının değişimiyle sonuçları gizle
+        isMerchantYesRadio.addEventListener('change', () => {
+            resultsDiv.classList.add('hidden');
+        });
+        isMerchantNoRadio.addEventListener('change', () => {
+            resultsDiv.classList.add('hidden');
+        });
+
+        // Ana hesaplama fonksiyonu
+        function calculateMortgageFees() {
+            // Tüm hata mesajlarını ve sonuçları başlangıçta gizle
+            mortgageBeneficiaryError.classList.add('hidden');
+            resultsDiv.classList.add('hidden');
+
+            let isValidForm = true;
+
+            const registeredCreditAmountRaw = registeredCreditAmountInput.value.replace(/\./g, '').replace(',', '.');
+            const registeredCreditAmount = parseFloat(registeredCreditAmountRaw);
+
+            const mortgageBeneficiary = mortgageBeneficiarySelect.value;
+            let isMerchant = null;
+
+            // Tescil Edilecek Kredi Miktarı doğrulaması
+            if (!isValidNumberInput(registeredCreditAmountInput)) {
+                registeredCreditAmountInput.classList.add('border-red-500'); // Hata stilini ekle
+                isValidForm = false;
+            } else {
+                registeredCreditAmountInput.classList.remove('border-red-500'); // Hata stilini kaldır
+            }
+
+            let usedCreditAmount = 0;
+            if (mortgageBeneficiary === 'oyakbank') {
+                const usedCreditAmountRaw = usedCreditAmountInput.value.replace(/\./g, '').replace(',', '.');
+                usedCreditAmount = parseFloat(usedCreditAmountRaw);
+                // Kullanılan Kredi Tutarı doğrulaması (Sadece Oyakbank seçiliyse)
+                if (!isValidNumberInput(usedCreditAmountInput)) {
+                    usedCreditAmountInput.classList.add('border-red-500');
+                    isValidForm = false;
+                } else {
+                    usedCreditAmountInput.classList.remove('border-red-500');
+                }
+            }
+
+            // İpotek Lehtarı seçimi doğrulaması
+            if (mortgageBeneficiary === '') {
+                mortgageBeneficiaryError.classList.remove('hidden');
+                isValidForm = false;
+            }
+
+            // "Tacir mi?" radyo butonu seçimi doğrulaması (Sadece Ticaret Şirketi seçiliyse)
+            if (mortgageBeneficiary === 'sirket') {
+                if (!isMerchantYesRadio.checked && !isMerchantNoRadio.checked) {
+                    // Bu durumda spesifik bir hata mesajı olmasa da, formu geçersiz say
+                    isValidForm = false;
+                } else {
+                    isMerchant = isMerchantYesRadio.checked;
+                }
+            }
+
+            if (!isValidForm) {
+                return; // Form geçerli değilse hesaplamaya devam etme
+            }
+
+            let calculatedDeedFee = 0; // Geçici tapu harcı hesaplaması
+            let calculatedStampDuty = 0; // Geçici damga vergisi hesaplaması
+            let deedFee = 0; // Nihai tapu harcı
+            let stampDuty = 0; // Nihai damga vergisi
+
+            // Tapu Harcı Hesaplaması
+            if (mortgageBeneficiary === 'bankaFinans') {
+                calculatedDeedFee = 0; // Muaf
+            } else if (mortgageBeneficiary === 'oyakbank') {
+                calculatedDeedFee = usedCreditAmount * TAPU_HARCI_BINDE_4_55; // Kullanılan kredi tutarı üzerinden hesaplanır
+            } else if (mortgageBeneficiary === 'sirket') {
+                if (isMerchant) { // Tacir ise Binde 2,275
+                    calculatedDeedFee = registeredCreditAmount * TAPU_HARCI_BINDE_2_275;
+                } else { // Tacir değilse Binde 4,55
+                    calculatedDeedFee = registeredCreditAmount * TAPU_HARCI_BINDE_4_55;
+                }
+            } else if (mortgageBeneficiary === 'gercekKisi') {
+                calculatedDeedFee = registeredCreditAmount * TAPU_HARCI_BINDE_4_55;
+            }
+
+            // Tapu Harcı için eşik değeri kontrolü (sıfırdan büyükse ve minimum sabit ücretten azsa)
+            if (calculatedDeedFee < MINIMUM_SABIT_UCRET && calculatedDeedFee > 0) {
+                deedFee = MINIMUM_SABIT_UCRET;
+            } else {
+                deedFee = calculatedDeedFee;
+            }
+
+            // Damga Vergisi Hesaplaması
+            if (mortgageBeneficiary === 'bankaFinans') {
+                calculatedStampDuty = 0; // Muaf
+            } else {
+                calculatedStampDuty = registeredCreditAmount * DAMGA_VERGISI_BINDE_9_48;
+            }
+
+            // Damga Vergisi için eşik değeri kontrolü (sıfırdan büyükse ve minimum sabit ücretten azsa)
+            if (calculatedStampDuty < MINIMUM_SABIT_UCRET && calculatedStampDuty > 0) {
+                stampDuty = MINIMUM_SABIT_UCRET;
+            } else {
+                stampDuty = calculatedStampDuty;
+            }
+            
+            const totalPayableAmount = deedFee + stampDuty;
+
+            // Sonuçları göster
+            deedFeeResultSpan.textContent = formatCurrency(deedFee);
+            stampDutyResultSpan.textContent = formatCurrency(stampDuty);
+            totalPayableAmountSpan.textContent = formatCurrency(totalPayableAmount);
+
+            resultsDiv.classList.remove('hidden'); // Sonuçlar div'ini görünür yap
+        }
+
+        // Para birimi formatlama fonksiyonu (ekran çıktısı için)
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('tr-TR', {
+                style: 'currency',
+                currency: 'TRY',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        // Sayfa yüklendiğinde veya giriş değiştiğinde olay dinleyicileri
+        document.addEventListener('DOMContentLoaded', () => {
+            // Başlangıçta Kullanılan Kredi Tutarı alanı readonly ve passive durumda
+            usedCreditAmountInput.setAttribute('readonly', true);
+            usedCreditAmountInput.classList.add('passive');
+
+            registeredCreditAmountInput.addEventListener('input', () => {
+                formatNumberInputDisplay(registeredCreditAmountInput);
+                registeredCreditAmountInput.classList.remove('border-red-500'); // Giriş yapıldığında hata stilini kaldır
+                resultsDiv.classList.add('hidden');
+            });
+            registeredCreditAmountInput.addEventListener('blur', () => {
+                // Blur olduğunda geçerliliği kontrol et ve stilini güncelle
+                if (!isValidNumberInput(registeredCreditAmountInput)) {
+                    registeredCreditAmountInput.classList.add('border-red-500');
+                } else {
+                    registeredCreditAmountInput.classList.remove('border-red-500');
+                }
+            });
+
+            usedCreditAmountInput.addEventListener('input', () => {
+                formatNumberInputDisplay(usedCreditAmountInput);
+                usedCreditAmountInput.classList.remove('border-red-500'); // Giriş yapıldığında hata stilini kaldır
+                resultsDiv.classList.add('hidden');
+            });
+            usedCreditAmountInput.addEventListener('blur', () => {
+                if (!usedCreditAmountSection.classList.contains('hidden') && !usedCreditAmountInput.readOnly) {
+                    if (!isValidNumberInput(usedCreditAmountInput)) {
+                        usedCreditAmountInput.classList.add('border-red-500');
+                    } else {
+                        usedCreditAmountInput.classList.remove('border-red-500');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

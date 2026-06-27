@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kadastrodan İmara Hesap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* Global box-sizing for consistent layout */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        /* Custom Color Palette */
+        :root {
+            --color-dark-blue: #1A2A4F; /* Lacivert */
+            --color-orange: #FF8C00; /* Turuncu */
+            --color-orange-rgb: 255, 140, 0; /* RGB for orange for rgba() usage */
+            --color-light-gray: #f8fafc;
+            --color-white: #ffffff;
+            --color-text-dark: #374151;
+            --color-text-light: #4b5563;
+            --color-border-light: #e2e8f0;
+            --color-blue-accent: #2563eb;
+            --color-blue-light: #bfdbfe;
+            --color-red-error: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-light-gray);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 8rem 1.5rem 2.5rem 1.5rem; /* Increased top padding for logo space */
+            position: relative;
+        }
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 96rem;
+            gap: 2.5rem;
+        }
+        .header-section {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .header-section h1 {
+            font-family: 'Montserrat', sans-serif; /* More impactful font for titles */
+            font-size: 2.8rem; /* Larger title */
+            font-weight: 800; /* Extra bold */
+            color: transparent; /* Make text transparent to show gradient */
+            background-image: linear-gradient(to right, var(--color-dark-blue), var(--color-orange)); /* Gradient */
+            -webkit-background-clip: text;
+            background-clip: text;
+            transition: background-position 0.5s ease-in-out;
+            background-size: 200% auto; /* Make gradient wider for animation */
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .header-section h1:hover {
+            background-position: right center; /* Animate gradient position on hover */
+        }
+        .header-section p {
+            font-size: 1.25rem; /* Slightly larger subtitle */
+            color: var(--color-text-light);
+        }
+        .cards-container {
+            display: flex;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+        .card {
+            background-color: var(--color-white);
+            border-radius: 1.25rem; /* Even more rounded corners */
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 15px 15px -5px rgba(0, 0, 0, 0.06); /* Stronger, softer shadow */
+            padding: 3rem; /* More generous padding */
+            flex: 1;
+            min-width: 360px; /* Slightly larger min-width */
+            border: 1px solid var(--color-border-light);
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            position: relative;
+            overflow: hidden; /* For subtle background effects */
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at top left, rgba(var(--color-orange-rgb), 0.05), transparent 70%);
+            transition: opacity 0.5s ease;
+            opacity: 0;
+            z-index: 0;
+        }
+        .card:hover::before {
+            opacity: 1;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.2), 0 20px 20px -8px rgba(0, 0, 0, 0.1);
+        }
+        .section-title {
+            font-size: 2rem; /* text-3xl */
+            font-weight: 700; /* font-bold */
+            margin-bottom: 2rem; /* mb-8 */
+            text-align: center;
+            border-bottom: 3px solid; /* Border for title */
+            padding-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+        .section-title.orange-title {
+            color: var(--color-orange);
+            border-color: var(--color-dark-blue); /* Complementary border */
+        }
+        .section-title.dark-blue-title {
+            color: var(--color-dark-blue);
+            border-color: var(--color-orange); /* Complementary border */
+        }
+        .form-group {
+            margin-bottom: 1.5rem; /* mb-6 */
+            position: relative;
+            z-index: 1;
+        }
+        .form-group label {
+            display: block;
+            font-size: 1rem; /* Slightly larger text-sm */
+            font-weight: 600;
+            color: var(--color-text-dark);
+            margin-bottom: 0.75rem; /* mb-3 */
+        }
+        .input-field {
+            width: 100%;
+            padding: 1rem 1.25rem; /* py-4 px-5 */
+            border-radius: 0.75rem; /* More rounded */
+            border: 2px solid var(--color-border-light);
+            font-size: 1.125rem; /* Slightly larger text-base */
+            color: var(--color-text-dark);
+            background-color: var(--color-light-gray);
+            transition: all 0.3s ease-in-out;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08); /* Subtle default inset shadow */
+        }
+        .input-field:hover {
+            border-color: #a0aec0; /* A slightly darker gray on hover */
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 2px rgba(var(--color-orange-rgb), 0.1); /* Subtle glow on hover */
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--color-orange); /* Orange focus */
+            box-shadow: 0 0 0 5px rgba(var(--color-orange-rgb), 0.3); /* Orange focus ring */
+            background-color: var(--color-white);
+        }
+        .input-field[readonly] {
+            background-color: #e5e7eb; /* Gray-200 */
+            color: #6b7280; /* Gray-500 */
+            cursor: default;
+            box-shadow: inset 0 1px 4px 0 rgba(0, 0, 0, 0.15); /* More prominent inset shadow */
+        }
+        .fraction-inputs {
+            display: flex;
+            gap: 1rem; /* Increased gap */
+            align-items: center;
+        }
+        .fraction-inputs .input-field {
+            flex: 1;
+        }
+        .fraction-separator {
+            font-size: 2rem; /* Larger separator */
+            font-weight: 700;
+            color: var(--color-dark-blue);
+        }
+        .calculate-button {
+            width: 100%;
+            padding: 1.25rem 2.5rem; /* Larger padding */
+            border-radius: 0.75rem;
+            background-image: linear-gradient(to right, var(--color-orange), #FF6F00); /* Orange gradient */
+            color: var(--color-white);
+            font-size: 1.25rem; /* Adjusted font size for "HESAPLA" text */
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            margin-top: 3.5rem; /* More space above button */
+            box-shadow: 0 6px 15px rgba(var(--color-orange-rgb), 0.4); /* Orange shadow */
+            border: none;
+            position: relative;
+            z-index: 1;
+        }
+        .calculate-button:hover {
+            background-image: linear-gradient(to right, #FF6F00, #E65C00); /* Darker orange gradient on hover */
+            box-shadow: 0 8px 20px rgba(var(--color-orange-rgb), 0.6);
+            transform: translateY(-3px);
+        }
+        .clear-button {
+            width: 100%;
+            padding: 1.25rem 2.5rem;
+            border-radius: 0.75rem;
+            background-color: #6b7280; /* Gray for clear */
+            color: var(--color-white);
+            font-size: 1.375rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            margin-top: 1.5rem;
+            box-shadow: 0 6px 15px rgba(107, 114, 128, 0.4);
+            border: none;
+            position: relative;
+            z-index: 1;
+        }
+        .clear-button:hover {
+            background-color: #4b5563; /* Darker gray on hover */
+            box-shadow: 0 8px 20px rgba(107, 114, 128, 0.6);
+            transform: translateY(-3px);
+        }
+        .footer-section {
+            width: 100%;
+            max-width: 80rem;
+            margin-top: 4rem; /* More space */
+            padding-top: 2.5rem; /* More padding */
+            border-top: 2px solid var(--color-border-light); /* Stronger border */
+            text-align: center;
+            color: var(--color-text-light);
+            font-size: 0.9375rem; /* Slightly larger */
+            line-height: 1.6;
+        }
+        .footer-section p {
+            margin-bottom: 0.75rem;
+        }
+        .footer-section .contact-info {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--color-dark-blue);
+            margin-top: 1rem;
+        }
+        .footer-section .contact-info span {
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+        .footer-section .author-name {
+            color: var(--color-dark-blue); /* Dark blue for author name */
+            font-weight: 800; /* Make it bolder */
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        .footer-section .orange-text {
+            color: var(--color-orange); /* Orange for specific footer text */
+        }
+
+        .result-strip {
+            background-color: var(--color-orange); /* Orange strip */
+            color: var(--color-white);
+            padding: 1rem 2rem; /* More padding */
+            border-radius: 0.75rem; /* More rounded */
+            font-size: 1.25rem; /* Adjusted font size for "HESAPLA" text */
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 10px rgba(var(--color-orange-rgb), 0.3);
+            border: none; /* No border for strip button */
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            width: 100%; /* Make it full width */
+            display: block; /* Ensure it behaves as a block element */
+        }
+        .result-strip:hover {
+            background-color: #FF6F00; /* Darker orange on hover */
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(var(--color-orange-rgb), 0.5);
+        }
+
+        /* Logo Styling */
+        .logo-container {
+            position: absolute;
+            top: 2.5rem; /* Consistent with body padding */
+            left: 2.5rem; /* Align to the left */
+            transform: none; /* Remove translateX for left alignment */
+            z-index: 20; /* Ensure it's above other elements */
+            background: linear-gradient(45deg, var(--color-dark-blue), #4B0082); /* Gradient for logo background */
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease-in-out;
+            display: flex; /* Use flexbox for internal alignment */
+            align-items: center; /* Vertically align items */
+            gap: 0.75rem; /* Space between image and text */
+        }
+        .logo-container:hover {
+            transform: scale(1.03); /* Scale without affecting position */
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .logo-text {
+            font-family: 'Montserrat', sans-serif; /* Use Montserrat for logo */
+            font-size: 1.8rem; /* Adjusted size for elegance */
+            font-weight: 800;
+            color: transparent;
+            background-clip: text;
+            background-image: linear-gradient(to right, var(--color-orange), #FFD700); /* Orange to gold gradient */
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            letter-spacing: 0.05em;
+        }
+        .profile-image {
+            width: 60px; /* Adjust size as needed */
+            height: 60px; /* Adjust size as needed */
+            border-radius: 50%; /* Make it circular */
+            object-fit: cover; /* Ensure image covers the area without distortion */
+            border: 3px solid var(--color-orange); /* Border around the image */
+            box-shadow: 0 0 8px rgba(255, 140, 0, 0.5); /* Subtle glow */
+        }
+
+        /* Custom Alert/Message Box */
+        .message-box {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+        }
+        .message-box-content {
+            background-color: var(--color-white);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            max-width: 24rem;
+            width: 100%;
+            text-align: center;
+        }
+        .message-box-content p {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--color-text-dark);
+            margin-bottom: 1rem;
+        }
+        .message-box-content button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            background-color: var(--color-blue-accent);
+            color: var(--color-white);
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .message-box-content button:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Custom Note Styling */
+        .professional-note {
+            background: linear-gradient(135deg, #e0f2fe, #bbdefb); /* Light blue gradient */
+            color: #1a2a4f; /* Dark blue text */
+            padding: 1.5rem 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.6;
+            border: 2px solid #90caf9; /* A slightly darker blue border */
+            position: relative;
+            overflow: hidden;
+            animation: fadeInScale 0.8s ease-out;
+        }
+
+        .professional-note::before {
+            content: '✨'; /* Sparkle icon */
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            font-size: 2.5rem;
+            opacity: 0.6;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .professional-note::after {
+            content: '🚀'; /* Rocket icon */
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            font-size: 2.5rem;
+            opacity: 0.6;
+            animation: floatUpDown 3s infinite ease-in-out;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 0.9; }
+            100% { transform: scale(1); opacity: 0.6; }
+        }
+
+        @keyframes floatUpDown {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0); }
+        }
+
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 6rem 1rem 2rem 1rem; /* Adjusted padding for mobile */
+            }
+            .cards-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .card {
+                width: 100%;
+                max-width: 500px;
+                padding: 2rem;
+            }
+            .header-section h1 {
+                font-size: 2rem;
+            }
+            .section-title {
+                font-size: 1.6rem;
+            }
+            .calculate-button, .clear-button {
+                font-size: 1.125rem;
+                padding: 0.875rem 1.5rem;
+            }
+            .logo-container {
+                top: 1.5rem;
+                left: 1.5rem; /* Keep it left-aligned on mobile */
+                transform: none; /* No transform needed */
+                padding: 0.5rem 1rem;
+                flex-direction: column; /* Stack image and text vertically on small screens */
+                align-items: flex-start; /* Align items to the start */
+                gap: 0.5rem;
+            }
+            .logo-text {
+                font-size: 1.2rem;
+            }
+            .profile-image {
+                width: 40px;
+                height: 40px;
+            }
+            .result-strip {
+                font-size: 1.125rem; /* Adjusted font size for "HESAPLA" text on mobile */
+                padding: 0.875rem 1.5rem;
+            }
+            .professional-note {
+                font-size: 1rem;
+                padding: 1rem 1.5rem;
+            }
+            .professional-note::before, .professional-note::after {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="logo-container">
+        <img src="uploaded:image_6af067.jpg-075fd48d-9c5f-45e3-a721-a3ab7fa15743" alt="Mehmet AYDOĞDU" class="profile-image" onerror="this.onerror=null;this.src='https://placehold.co/60x60/cccccc/333333?text=Profil';">
+        <h2 class="logo-text">
+            Mehmet AYDOĞDU Paylaşım Sayfası
+        </h2>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header-section">
+            <h1>Kadastrodan İmara Hisse Hesaplama Aracı</h1>
+            <p>Profesyonel ve doğru imar hissesi hesaplamaları için güvenilir çözüm.</p>
+        </div>
+
+        <div class="professional-note">
+            <p>Kıymetli meslektaşlarım, İmar uygulamaları sırasında imara giren elbirliği grubundaki hisselerin, imar sonrasında hangi hisse alarak TAKBİS'e girileceği konusunda, mini bir hesap sayfası hazırladım, umarım ki faydası olur.</p>
+        </div>
+
+        <div class="cards-container">
+            <div class="card">
+                <h2 class="section-title orange-title">İmar Öncesi (Kadastro) Hisse Durumu</h2>
+
+                <div class="form-group">
+                    <label>İmar Öncesi Grup Hissesi:</label>
+                    <div class="fraction-inputs">
+                        <input type="number" id="imar_oncesi_grup_pay" class="input-field" placeholder="Lütfen Payı Giriniz." value="1" min="0" maxlength="20">
+                        <span class="fraction-separator">/</span>
+                        <input type="number" id="imar_oncesi_grup_payda" class="input-field" placeholder="Lütfen Paydayı Giriniz." value="1" min="0" maxlength="20">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Takbiste Yer Alan İmar Öncesi Gizli Hisse:</label>
+                    <div class="fraction-inputs">
+                        <input type="number" id="imar_oncesi_hisse_pay" class="input-field" placeholder="Lütfen Payı Giriniz." value="1" min="0" maxlength="20">
+                        <span class="fraction-separator">/</span>
+                        <input type="number" id="imar_oncesi_hisse_payda" class="input-field" placeholder="Lütfen Paydayı Giriniz." value="1" min="0" maxlength="20">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Malik Hissesinin En Sade Hali:</label>
+                    <div class="fraction-inputs">
+                        <input type="text" id="sade_hisse_pay" class="input-field" readonly placeholder="Hesaplanan Pay">
+                        <span class="fraction-separator">/</span>
+                        <input type="text" id="sade_hisse_payda" class="input-field" readonly placeholder="Hesaplanan Payda">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title dark-blue-title">İmar Sonrası Hisse Durumu</h2>
+
+                <div class="form-group">
+                    <label>İmardan Aldığı Grup Hissesi:</label>
+                    <div class="fraction-inputs">
+                        <input type="number" id="imardan_aldigi_grup_pay" class="input-field" placeholder="Lütfen Payı Giriniz." value="1" min="0" maxlength="20">
+                        <span class="fraction-separator">/</span>
+                        <input type="number" id="imardan_aldigi_grup_payda" class="input-field" placeholder="Lütfen Paydayı Giriniz." value="1" min="0" maxlength="20">
+                    </div>
+                </div>
+
+                <button id="hesapla_strip_button" class="result-strip calculate-button" type="button">
+                    HESAPLA
+                </button>
+
+                <div class="form-group">
+                    <label>TAKBİS'e Girilecek Malik Hissesinin En Sade Hali:</label>
+                    <div class="fraction-inputs">
+                        <input type="text" id="takbis_sade_pay" class="input-field" readonly placeholder="Hesaplanan Pay">
+                        <span class="fraction-separator">/</span>
+                        <input type="text" id="takbis_sade_payda" class="input-field" readonly placeholder="Hesaplanan Payda">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button id="clear_button" class="clear-button" type="button">TEMİZLE</button>
+
+        <div class="footer-section">
+            <p>Bu hesaplama aracı, kadastral veriler ile imar planı değişiklikleri arasındaki hisse dönüşümlerini yaklaşık olarak belirlemek amacıyla hazırlanmıştır. Burada yer alan bilgiler, hukuki bir bağlayıcılık taşımamaktadır ve sadece bilgilendirme amaçlıdır.</p>
+            <p class="contact-info">Hazırlayan: <span class="author-name">Mehmet AYDOĞDU</span> - <span class="font-bold orange-text">Suşehri Tapu Müdürü</span></p>
+            <p class="contact-info">Görüş-Öneri ve Şikayet İçin İp: <span class="font-bold orange-text">83461110</span></p>
+            <p>&copy; 2025 Tüm Hakları Saklıdır.</p>
+        </div>
+    </div>
+
+    <div id="messageBox" class="message-box hidden">
+        <div class="message-box-content">
+            <p id="messageText"></p>
+            <button id="closeMessage">Tamam</button>
+        </div>
+    </div>
+
+    <script>
+        // Ortak Bölen Bulan Fonksiyon (GCD)
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                [a, b] = [b, a % b];
+            }
+            return a;
+        }
+
+        // Custom Message Box Functions
+        function showMessage(message) {
+            document.getElementById('messageText').textContent = message;
+            document.getElementById('messageBox').classList.remove('hidden');
+        }
+
+        document.getElementById('closeMessage').addEventListener('click', function() {
+            document.getElementById('messageBox').classList.add('hidden');
+        });
+
+        // İmar Öncesi Hesaplamalarını güncelleyen fonksiyon
+        const updateMalikHissesininEnSadeHali = function() {
+            const imarOncesiGrupPay = parseFloat(document.getElementById('imar_oncesi_grup_pay').value);
+            const imarOncesiGrupPayda = parseFloat(document.getElementById('imar_oncesi_grup_payda').value);
+            const imarOncesiHissePay = parseFloat(document.getElementById('imar_oncesi_hisse_pay').value);
+            const imarOncesiHissePayda = parseFloat(document.getElementById('imar_oncesi_hisse_payda').value);
+
+            // Hata Kontrolü (Anlık güncelleme için daha hafif kontrol)
+            if (isNaN(imarOncesiGrupPay) || isNaN(imarOncesiGrupPayda) || isNaN(imarOncesiHissePay) || isNaN(imarOncesiHissePayda)) {
+                document.getElementById('sade_hisse_pay').value = '';
+                document.getElementById('sade_hisse_payda').value = '';
+                return;
+            }
+
+            if (imarOncesiGrupPayda === 0 || imarOncesiHissePayda === 0) {
+                document.getElementById('sade_hisse_pay').value = 'Payda 0!';
+                document.getElementById('sade_hisse_payda').value = 'Payda 0!';
+                return;
+            }
+
+            const genisHissePay = imarOncesiHissePay * imarOncesiGrupPayda;
+            const genisHissePayda = imarOncesiHissePayda * imarOncesiGrupPay;
+
+            const calculatedSadKatsayisiOn = gcd(genisHissePay, genisHissePayda);
+            let sadeHissePay = genisHissePay;
+            let sadeHissePayda = genisHissePayda;
+            if (calculatedSadKatsayisiOn !== 0) {
+                sadeHissePay = genisHissePay / calculatedSadKatsayisiOn;
+                sadeHissePayda = genisHissePayda / calculatedSadKatsayisiOn;
+            }
+
+            // Add a check for potential non-finite results after division or simplification
+            if (!isFinite(sadeHissePay) || !isFinite(sadeHissePayda)) {
+                document.getElementById('sade_hisse_pay').value = 'Hata!';
+                document.getElementById('sade_hisse_payda').value = 'Hata!';
+                return;
+            }
+
+            document.getElementById('sade_hisse_pay').value = sadeHissePay;
+            document.getElementById('sade_hisse_payda').value = sadeHissePayda;
+        };
+
+        // Ana hesaplama fonksiyonu (TAKBİS'e girilecek kısmı için)
+        const performCalculation = function() {
+            // İmar Öncesi hesaplamalarını güncelleyelim ki güncel değerler kullanılsın
+            updateMalikHissesininEnSadeHali();
+
+            const sadeHissePay = parseFloat(document.getElementById('sade_hisse_pay').value);
+            const sadeHissePayda = parseFloat(document.getElementById('sade_hisse_payda').value);
+
+            const imardanAldigiGrupPay = parseFloat(document.getElementById('imardan_aldigi_grup_pay').value);
+            const imardanAldigiGrupPayda = parseFloat(document.getElementById('imardan_aldigi_grup_payda').value);
+
+            // Hata Kontrolü
+            if (isNaN(sadeHissePay) || isNaN(sadeHissePayda) || isNaN(imardanAldigiGrupPay) || isNaN(imardanAldigiGrupPayda)) {
+                showMessage("Lütfen tüm giriş alanlarına geçerli sayılar girin!");
+                return;
+            }
+
+            if (sadeHissePayda === 0 || imardanAldigiGrupPayda === 0) {
+                showMessage("Payda sıfır olamaz!");
+                return;
+            }
+
+            // İmar Sonrası Hesaplamaları
+            const imarHissesiPay = sadeHissePay * imardanAldigiGrupPay;
+            const imarHissesiPayda = sadeHissePayda * imardanAldigiGrupPayda;
+
+            const calculatedSadKatsayisiImar = gcd(imarHissesiPay, imarHissesiPayda);
+            let takbisSadePay = imarHissesiPay;
+            let takbisSadePayda = imarHissesiPayda;
+            if (calculatedSadKatsayisiImar !== 0) {
+                takbisSadePay = imarHissesiPay / calculatedSadKatsayisiImar;
+                takbisSadePayda = imarHissesiPayda / calculatedSadKatsayisiImar;
+            }
+
+            // Add a check for potential non-finite results after division or simplification
+            if (!isFinite(takbisSadePay) || !isFinite(takbisSadePayda)) {
+                showMessage("Hesaplama sonucu geçersiz bir değer üretti. Lütfen girdilerinizi kontrol edin.");
+                document.getElementById('takbis_sade_pay').value = '';
+                document.getElementById('takbis_sade_payda').value = '';
+                return;
+            }
+
+            document.getElementById('takbis_sade_pay').value = takbisSadePay;
+            document.getElementById('takbis_sade_payda').value = takbisSadePayda;
+        };
+
+        // Tüm alanları temizleyen fonksiyon
+        const clearAllFields = function() {
+            // İmar Öncesi alanları
+            document.getElementById('imar_oncesi_grup_pay').value = '1';
+            document.getElementById('imar_oncesi_grup_payda').value = '1';
+            document.getElementById('imar_oncesi_hisse_pay').value = '1';
+            document.getElementById('imar_oncesi_hisse_payda').value = '1';
+            document.getElementById('sade_hisse_pay').value = '';
+            document.getElementById('sade_hisse_payda').value = '';
+
+            // İmar Sonrası alanları
+            document.getElementById('imardan_aldigi_grup_pay').value = '1';
+            document.getElementById('imardan_aldigi_grup_payda').value = '1';
+            document.getElementById('takbis_sade_pay').value = '';
+            document.getElementById('takbis_sade_payda').value = '';
+        };
+
+        // Event Listeners
+        document.getElementById('imar_oncesi_grup_pay').addEventListener('input', updateMalikHissesininEnSadeHali);
+        document.getElementById('imar_oncesi_grup_payda').addEventListener('input', updateMalikHissesininEnSadeHali);
+        document.getElementById('imar_oncesi_hisse_pay').addEventListener('input', updateMalikHissesininEnSadeHali);
+        document.getElementById('imar_oncesi_hisse_payda').addEventListener('input', updateMalikHissesininEnSadeHali);
+
+        document.getElementById('hesapla_strip_button').addEventListener('click', performCalculation);
+        document.getElementById('clear_button').addEventListener('click', clearAllFields);
+
+        // Sayfa yüklendiğinde ilk hesaplamayı yapalım
+        window.onload = updateMalikHissesininEnSadeHali;
+    </script>
+</body>
+</html>

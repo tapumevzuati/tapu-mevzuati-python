@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kira Şerhi Tapu Harcı Hesaplama Programı</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Softer, modern background */
+            color: #2d3748; /* Darker text for better contrast */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1.5rem; /* Reduced overall padding */
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 2.5rem; /* Reduced padding */
+            border-radius: 1.25rem; /* Even more rounded corners */
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15); /* Deeper shadow for professional feel */
+            max-width: 750px; /* Wider container */
+            width: 100%;
+            border: 1px solid #e2e8f0; /* Light border */
+            overflow: hidden; /* Ensures rounded corners are visible */
+        }
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between; /* Space out items */
+            margin-bottom: 2rem; /* Reduced margin */
+            width: 100%;
+        }
+        .header-container .top-left-logo {
+            font-size: 0.9rem; /* Smaller font for the "logo" text */
+            font-weight: 600;
+            color: #64748b; /* Subtle color */
+            flex-shrink: 0; /* Prevent it from shrinking */
+        }
+        .header-container h1 {
+            color: #1a56db; /* Deep blue heading */
+            font-size: 2.75rem; /* Increased font size for the main title */
+            font-weight: 800; /* Extra bold */
+            text-align: center;
+            margin: 0 auto; /* Center the h1 within its flex container */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2); /* Added text shadow for "showy" effect */
+            flex-grow: 1; /* Allow it to take available space */
+        }
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 0.75rem 1rem; /* Reduced padding for inputs */
+            border: 1px solid #cbd5e1; /* Tailwind gray-300 */
+            border-radius: 0.625rem; /* More rounded input fields */
+            font-size: 1rem; /* Slightly reduced font size */
+            color: #1a202c;
+            background-color: #fdfefe; /* Slightly off-white for depth */
+            transition: all 0.3s ease-in-out; /* Smoother transitions */
+        }
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #3b82f6; /* Tailwind blue-500 */
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25); /* More prominent focus ring */
+            background-color: #ffffff;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.4rem; /* Slightly reduced margin */
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.875rem; /* Slightly smaller label font */
+        }
+        button {
+            background-color: #0d9488; /* Tailwind teal-600 */
+            background-image: linear-gradient(to right, #0d9488, #14b8a6); /* Teal gradient */
+            color: white;
+            padding: 1.25rem 2.5rem; /* Increased button padding */
+            border-radius: 0.75rem; /* More rounded button */
+            font-weight: 700;
+            font-size: 1.25rem; /* Larger font for button */
+            transition: background-color 0.3s ease-in-out, transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            box-shadow: 0 8px 16px rgba(13, 148, 136, 0.4); /* Deeper shadow for prominence */
+            border: none; /* No default border */
+            letter-spacing: 0.05em; /* Slightly spaced letters for impact */
+            text-transform: uppercase; /* Uppercase for prominence */
+        }
+        button:hover {
+            background-color: #0f766e; /* Darker teal on hover */
+            background-image: linear-gradient(to right, #0f766e, #0d9488);
+            transform: translateY(-4px); /* More pronounced lift effect */
+            box-shadow: 0 10px 20px rgba(13, 148, 136, 0.5); /* Enhanced shadow on hover */
+        }
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 5px 10px rgba(13, 148, 136, 0.3);
+        }
+
+        .result-box {
+            background-color: #eff6ff; /* Tailwind blue-50 */
+            border: 1px solid #bfdbfe; /* Tailwind blue-200 */
+            padding: 1.25rem; /* Reduced padding */
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08); /* Subtle shadow */
+            transition: all 0.3s ease;
+        }
+        .result-box:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+        .result-item {
+            display: flex;
+            flex-direction: column; /* Ensure vertical stacking for values */
+            align-items: center; /* Center items in the column */
+            margin-bottom: 0.6rem; /* Slightly reduced margin */
+            padding: 0.6rem; /* Slightly reduced padding */
+            background-color: #e0f2fe; /* Lighter blue for items */
+            border: 1px solid #cceeff; /* Border for items */
+            border-radius: 0.625rem;
+            transition: all 0.2s ease;
+        }
+        .result-item:hover {
+            background-color: #dbeafe; /* Slightly darker on hover */
+        }
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+        .result-label {
+            font-weight: 600;
+            color: #3b82f6; /* Blue label */
+            font-size: 0.85rem; /* Slightly reduced font size */
+            margin-bottom: 0.2rem; /* Slightly reduced margin */
+            text-align: center;
+        }
+        .result-value {
+            font-weight: 800; /* Extra bold value */
+            color: #1e40af; /* Deeper blue value */
+            font-size: 1.1rem; /* Slightly reduced font size */
+            text-align: center;
+        }
+        .info-box {
+            background-color: #fffbeb; /* Tailwind yellow-50 */
+            border: 1px solid #fde68a; /* Tailwind yellow-200 */
+            color: #b45309; /* Tailwind yellow-700 */
+            padding: 1rem; /* Reduced padding */
+            border-radius: 0.75rem;
+            font-size: 0.875rem; /* Slightly reduced font size */
+            margin-top: 1.5rem; /* Reduced space */
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+        }
+        .error-message {
+            color: #ef4444; /* Tailwind red-500 */
+            font-size: 0.8rem; /* Slightly reduced font size */
+            margin-top: 0.4rem; /* Slightly reduced margin */
+            text-align: center;
+            font-weight: 500;
+        }
+        .input-group {
+            position: relative;
+        }
+        .input-group label {
+            position: absolute;
+            left: 1rem; /* Match input padding */
+            top: 0.75rem; /* Match input padding */
+            background: #ffffff;
+            padding: 0 0.2rem; /* Reduced padding */
+            transition: all 0.2s ease;
+            pointer-events: none;
+            color: #94a3b8;
+            font-weight: 400; /* Lighter font weight for floating label */
+        }
+        .input-group input:focus + label,
+        .input-group input:not(:placeholder-shown) + label,
+        .input-group select:focus + label,
+        .input-group select:valid + label {
+            top: -0.65rem; /* Adjusted top for smaller font */
+            left: 0.65rem; /* Adjusted left for smaller font */
+            font-size: 0.7rem; /* Smaller font for floating label */
+            color: #2563eb;
+            font-weight: 600; /* Bold when active */
+            background-color: #f0f4f8; /* Background for floating label */
+            padding: 0 0.3rem; /* Reduced padding */
+        }
+        .input-group input, .input-group select {
+            padding-top: 1.3rem; /* Space for floated label */
+            padding-bottom: 0.65rem; /* Reduced padding */
+        }
+        .result-table-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1rem; /* Reduced gap */
+        }
+        @media (min-width: 768px) {
+            .result-table-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem; /* Reduced space */
+            font-size: 0.75rem; /* Slightly smaller for table readability */
+            background-color: #fdfefe;
+            border-radius: 0.75rem;
+            overflow: hidden; /* For rounded corners */
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .info-table th, .info-table td {
+            border: 1px solid #e2e8f0;
+            padding: 0.7rem; /* Reduced padding */
+            text-align: left;
+        }
+        .info-table th {
+            background-color: #cfe2ff; /* Lighter blue for table header */
+            font-weight: 700;
+            color: #1a56db;
+        }
+        .info-table tr:nth-child(even) {
+            background-color: #f8faff; /* Very light blue for alternating rows */
+        }
+        .footer-info {
+            text-align: center;
+            font-size: 0.8rem; /* Slightly smaller footer text */
+            color: #64748b;
+            margin-top: 2rem; /* Reduced space for footer */
+            line-height: 1.5;
+            padding-top: 1rem;
+            border-top: 1px dashed #cbd5e1; /* Dotted line separator */
+        }
+        .footer-info strong {
+            color: #334155;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-container">
+            <span class="top-left-logo">Mehmet AYDOĞDU Paylaşım Sayfası</span>
+            <h1 class="text-blue-800">Kira Şerhi Tapu Harcı Hesaplama</h1>
+        </div>
+
+        <div class="space-y-5 mb-6"> <!-- Reduced space-y and margin-bottom -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5"> <!-- Reduced gap -->
+                <div class="input-group">
+                    <input type="text" id="monthlyRent" placeholder=" " oninput="formatNumberInputDisplay(this); clearOtherRentField('annualRent');" onblur="validateInput(this, 'monthlyRentError');">
+                    <label for="monthlyRent">Aylık Kira Bedeli (₺)</label>
+                    <p id="monthlyRentError" class="error-message hidden">Lütfen geçerli bir aylık kira bedeli girin.</p>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="annualRent" placeholder=" " oninput="formatNumberInputDisplay(this); clearOtherRentField('monthlyRent');" onblur="validateInput(this, 'annualRentError');">
+                    <label for="annualRent">Yıllık Kira Bedeli (₺)</label>
+                    <p id="annualRentError" class="error-message hidden">Lütfen geçerli bir yıllık kira bedeli girin.</p>
+                </div>
+            </div>
+            <p id="rentSelectionError" class="error-message hidden">Lütfen aylık veya yıllık kira bedelinden sadece birini girin.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5"> <!-- Reduced gap -->
+                <div class="input-group">
+                    <input type="number" id="leasePeriodYears" placeholder=" " min="1" step="1" oninput="validateInput(this, 'leasePeriodYearsError');" onblur="validateInput(this, 'leasePeriodYearsError');">
+                    <label for="leasePeriodYears">Kira Süresi (Yıl)</label>
+                    <p id="leasePeriodYearsError" class="error-message hidden">Lütfen geçerli bir kira süresi (yıl cinsinden) girin.</p>
+                </div>
+                <div class="input-group">
+                    <select id="notaryContract" class="w-full" onchange="validateInput(this, 'notaryContractError');" onblur="validateInput(this, 'notaryContractError');">
+                        <option value="" disabled selected>Seçiniz</option>
+                        <option value="yes">Evet</option>
+                        <option value="no">Hayır</option>
+                    </select>
+                    <label for="notaryContract">Kira sözleşmesi noterde mi düzenlenmiş?</label>
+                    <p id="notaryContractError" class="error-message hidden">Lütfen bir seçim yapın.</p>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="calculateLeaseAnnotation()" class="w-full">Hesapla</button>
+
+        <div id="results" class="mt-6 space-y-3 hidden"> <!-- Reduced margin-top and space-y -->
+            <div class="result-box">
+                <h3 class="text-lg font-semibold mb-3 text-blue-700 text-center">Kira Bedeli</h3> <!-- Reduced font size and margin -->
+                <div class="result-table-grid">
+                    <div class="result-item">
+                        <span class="result-label">Stopajsız Kira Bedeli:</span>
+                        <span class="result-value" id="stopajsizKiraBedeliResult"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Net Stopajlı Kira Bedeli:</span>
+                        <span class="result-value" id="netStopajliKiraBedeliResult"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Brüt Stopajlı Kira Bedeli:</span>
+                        <span class="result-value" id="brutStopajliKiraBedeliResult"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tapu Harcı bölümü önce gelecek -->
+            <div class="result-box mt-4"> <!-- Reduced margin-top -->
+                <h3 class="text-lg font-semibold mb-3 text-blue-700 text-center">Tapu Harcı (Binde 6,83)</h3> <!-- Reduced font size and margin -->
+                <div class="result-table-grid">
+                    <div class="result-item">
+                        <span class="result-label">Stopajsız Tapu Harcı:</span>
+                        <span class="result-value" id="stopajsizTapuHarciResult"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Net Stopajlı Tapu Harcı: (Kira sözleşmesinde brüt kira bedeli belirtilmediyse)</span>
+                        <span class="result-value" id="netStopajliTapuHarciResult"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Brüt Stopajlı Tapu Harcı:</span>
+                        <span class="result-value" id="brutStopajliTapuHarciResult"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Damga Vergisi bölümü sonra gelecek -->
+            <div class="result-box mt-4"> <!-- Reduced margin-top -->
+                <h3 class="text-lg font-semibold mb-3 text-blue-700 text-center">Damga Vergisi (Binde 1,89)</h3> <!-- Reduced font size and margin -->
+                <div class="result-table-grid">
+                    <div class="result-item">
+                        <span class="result-label">Stopajsız Kira Bedeli Üzerinden DV:</span>
+                        <span class="result-value" id="stampDutyResult"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Net Stopajlı Kira Bedeli Üzerinden DV: (Kira sözleşmesinde brüt kira bedeli belirtilmediyse)</span>
+                        <span class="result-value" id="netStopajliDamgaVergisiResult"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Brüt Stopajlı Kira Bedeli Üzerinden DV:</span>
+                        <span class="result-value" id="brutStopajliDamgaVergisiResult"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <p><strong>Önemli Bilgilendirme ve Yasal Uyarı:</strong></p>
+            <ul class="list-disc pl-4 mt-1.5 space-y-0.5"> <!-- Reduced padding and space-y -->
+                <li>Bu programdaki hesaplamalar sadece bilgilendirme amaçlı olup, yasal veya mali danışmanlık yerine geçmez.</li>
+                <li>Tapu harcı, damga vergisi ve stopaj oranları güncel vergi mevzuatına göre değişiklik gösterebilir. Buradaki oranlar (Binde 1,89, Binde 6,83, x1.25, x1.20) sadece örnek ve gösterim amaçlı kullanılmıştır.</li>
+                <li>"Kira Bedeli" ve "Tapu Harcı" hesaplamaları, girilen kira bedelinin toplam sözleşme değeri eşdeğeri üzerinden yapılmıştır.</li>
+                <li><strong>Kira sözleşmesi noterde düzenlenmiş ise, damga vergisi noter tarafından tahsil edildiğinden, bu programdaki damga vergisi hesaplamaları 0 TL olarak gösterilecektir.</strong></li>
+                <li>Kira sözleşmeleri ve kira şerhi işlemleri, vergisel sonuçları itibarıyla karmaşık olabilir. En doğru ve güncel bilgiler için Tapu ve Kadastro Genel Müdürlüğü'nün, Gelir İdairesi Başkanlığı'nın resmi duyurularını takip etmeniz veya bir mali müşavir/hukuk danışmanına başvurmanız şiddetle tavsiye edilir.</li>
+            </ul>
+
+            <!-- Yeni eklenen tablo kısmı -->
+            <table class="info-table">
+                <thead>
+                    <tr>
+                        <th>İŞLEM GRUBU</th>
+                        <th>İŞLEM TANIMI</th>
+                        <th>DAYANAK MADDESİ</th>
+                        <th>HARÇ AÇIKLAMASI</th>
+                        <th>TAPU HARÇ ORANI</th>
+                        <th>DAMGA VERGİSİ ORANI</th>
+                        <th>TERKİNİ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>ŞERHLER</td>
+                        <td>KİRA ŞERHİ</td>
+                        <td>492 sy. Harçlar Kanunu 4 sayılı tarife 10 Madde</td>
+                        <td>10. Adi veya hasılat kira mukavelelerinin tapu siciline şerhinde mukavele müddetine göre hesaplanacak kira toplamı ve mukavele mevcut değilse veya mukavelede müddet belirtilmemişse bir yıllık kira bedeli üzerinden</td>
+                        <td>Binde 6,83</td>
+                        <td>Noterde Düzenlenmemiş İse Binde 1.89</td>
+                        <td>Maktu Terkin Harcı Tahsil Edilir. (2025 Yılı 424.40 TL.)</td>
+                    </tr>
+                </tbody>
+            </table>
+            <!-- Tablo sonu -->
+        </div>
+
+        <!-- Yeni eklenen alt bilgi bölümü -->
+        <div class="footer-info">
+            <p>Hazırlayan: <strong>Mehmet AYDOĞDU</strong> - Suşehri Tapu Müdürü</p>
+            <p>Görüş-Öneri ve Şikayet İçin İp: 83461110</p>
+            <p>&copy; 2025 Tüm Hakları Saklıdır.</p>
+        </div>
+    </div>
+
+    <script>
+        // Form alanlarının referanslarını al
+        const monthlyRentInput = document.getElementById('monthlyRent');
+        const annualRentInput = document.getElementById('annualRent');
+        const leasePeriodYearsInput = document.getElementById('leasePeriodYears');
+        const notaryContractSelect = document.getElementById('notaryContract');
+
+        // Sonuç alanlarının referanslarını al
+        const stopajsizKiraBedeliResult = document.getElementById('stopajsizKiraBedeliResult');
+        const netStopajliKiraBedeliResult = document.getElementById('netStopajliKiraBedeliResult');
+        const brutStopajliKiraBedeliResult = document.getElementById('brutStopajliKiraBedeliResult');
+
+        const stampDutyResult = document.getElementById('stampDutyResult');
+        const netStopajliDamgaVergisiResult = document.getElementById('netStopajliDamgaVergisiResult');
+        const brutStopajliDamgaVergisiResult = document.getElementById('brutStopajliDamgaVergisiResult');
+
+        const stopajsizTapuHarciResult = document.getElementById('stopajsizTapuHarciResult');
+        const netStopajliTapuHarciResult = document.getElementById('netStopajliTapuHarciResult');
+        const brutStopajliTapuHarciResult = document.getElementById('brutStopajliTapuHarciResult'); 
+        
+        const resultsDiv = document.getElementById('results');
+
+        // Hata mesajı alanlarının referanslarını al
+        const monthlyRentError = document.getElementById('monthlyRentError');
+        const annualRentError = document.getElementById('annualRentError');
+        const leasePeriodYearsError = document.getElementById('leasePeriodYearsError');
+        const rentSelectionError = document.getElementById('rentSelectionError');
+        const notaryContractError = document.getElementById('notaryContractError');
+
+        // Yeni fonksiyon: Giriş alanındaki sayıyı formatlayarak gösterir (binlik ayraçları ve ondalık)
+        function formatNumberInputDisplay(inputElement) {
+            let value = inputElement.value.replace(/[^\d,]/g, ''); // Sadece rakam ve virgül kalsın
+            let parts = value.split(',');
+
+            let integerPart = parts[0];
+            // Baştaki sıfırları temizle, ancak sadece '0' ise kalsın
+            if (integerPart.length > 1 && integerPart.startsWith('0')) {
+                integerPart = parseInt(integerPart, 10).toString(); 
+            }
+            // Binlik ayraçları (nokta) ekle
+            integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+            // Ondalık kısmı al ve 2 basamakla sınırlı tut
+            let decimalPart = parts.length > 1 ? ',' + parts[1].substring(0, 2) : '';
+
+            inputElement.value = integerPart + decimalPart;
+        }
+
+        // Diğer kira bedeli alanını ve hata mesajlarını temizleme fonksiyonu
+        function clearOtherRentField(fieldToClearId) {
+            document.getElementById(fieldToClearId).value = '';
+            document.getElementById(fieldToClearId + 'Error').classList.add('hidden');
+            // Clear other rent field's error too
+            if (fieldToClearId === 'annualRent') {
+                monthlyRentError.classList.add('hidden');
+            } else if (fieldToClearId === 'monthlyRent') {
+                annualRentError.classList.add('hidden');
+            }
+            rentSelectionError.classList.add('hidden');
+            resultsDiv.classList.add('hidden');
+        }
+
+        // Giriş doğrulaması ve hata mesajını gösterme/gizleme
+        function validateInput(inputElement, errorElementId) {
+            const errorElement = document.getElementById(errorElementId);
+            let rawValue = inputElement.value.replace(/\./g, '').replace(',', '.');
+            const value = parseFloat(rawValue);
+            let isValid = true;
+
+            if (inputElement.type === 'text') { // For monthlyRent and annualRent
+                // If the input is not empty, then it must be a valid non-negative number
+                if (inputElement.value.trim() !== '') {
+                    if (isNaN(value) || value < 0) {
+                        isValid = false;
+                        errorElement.textContent = 'Lütfen geçerli bir sayısal değer girin (negatif olamaz).';
+                    }
+                }
+                // If it is empty, it's considered valid by this specific function call.
+                // The main calculation function will handle the "at least one rent" validation.
+            } else if (inputElement.type === 'number') { // For leasePeriodYears
+                if (isNaN(value) || value < 1) { // Lease period must be a number >= 1
+                    isValid = false;
+                }
+            } else if (inputElement.tagName === 'SELECT') { // For notaryContract
+                if (inputElement.value === "") {
+                    isValid = false;
+                }
+            }
+
+            if (!isValid) {
+                errorElement.classList.remove('hidden');
+                return false;
+            } else {
+                errorElement.classList.add('hidden');
+                return true;
+            }
+        }
+
+        // Ana hesaplama fonksiyonu
+        function calculateLeaseAnnotation() {
+            // Hata mesajlarını ve sonuçları başlangıçta gizle
+            monthlyRentError.classList.add('hidden');
+            annualRentError.classList.add('hidden');
+            leasePeriodYearsError.classList.add('hidden');
+            rentSelectionError.classList.add('hidden');
+            notaryContractError.classList.add('hidden');
+            resultsDiv.classList.add('hidden');
+
+            let isValidForm = true; // Tüm formun geçerliliğini tutan ana değişken
+
+            // Giriş değerlerini al
+            const monthlyRentRaw = monthlyRentInput.value.replace(/\./g, '').replace(',', '.');
+            const annualRentRaw = annualRentInput.value.replace(/\./g, '').replace(',', '.');
+
+            const monthlyRentParsed = parseFloat(monthlyRentRaw);
+            const annualRentParsed = parseFloat(annualRentRaw);
+            const leasePeriodYears = parseInt(leasePeriodYearsInput.value);
+            const notaryContractStatus = notaryContractSelect.value;
+
+            // 1. Zorunlu alanların (Kira Süresi, Noter Sözleşmesi) tek tek doğrulanması
+            if (!validateInput(leasePeriodYearsInput, 'leasePeriodYearsError')) {
+                isValidForm = false;
+            }
+            if (!validateInput(notaryContractSelect, 'notaryContractError')) {
+                isValidForm = false;
+            }
+
+            // 2. Kira bedeli girişlerinin format doğrulaması (boş değilse geçerli sayı olmalı)
+            let isMonthlyRentFormatValid = true;
+            if (monthlyRentInput.value.trim() !== '') {
+                if (isNaN(monthlyRentParsed) || monthlyRentParsed < 0) {
+                    monthlyRentError.classList.remove('hidden');
+                    monthlyRentError.textContent = 'Lütfen geçerli bir aylık kira bedeli girin (negatif olamaz).';
+                    isMonthlyRentFormatValid = false;
+                    isValidForm = false;
+                }
+            }
+
+            let isAnnualRentFormatValid = true;
+            if (annualRentInput.value.trim() !== '') {
+                if (isNaN(annualRentParsed) || annualRentParsed < 0) {
+                    annualRentError.classList.remove('hidden');
+                    annualRentError.textContent = 'Lütfen geçerli bir yıllık kira bedeli girin (negatif olamaz).';
+                    isAnnualRentFormatValid = false;
+                    isValidForm = false;
+                }
+            }
+
+            // 3. Kira bedeli girişlerinin karşılıklı dışlama ve varlık doğrulaması
+            const isMonthlyRentActuallyPresentAndPositive = !isNaN(monthlyRentParsed) && monthlyRentParsed > 0 && monthlyRentInput.value.trim() !== '';
+            const isAnnualRentActuallyPresentAndPositive = !isNaN(annualRentParsed) && annualRentParsed > 0 && annualRentInput.value.trim() !== '';
+
+            if (!isMonthlyRentActuallyPresentAndPositive && !isAnnualRentActuallyPresentAndPositive) {
+                rentSelectionError.classList.remove('hidden');
+                rentSelectionError.textContent = 'Lütfen aylık veya yıllık kira bedelini girin.';
+                isValidForm = false;
+            } else if (isMonthlyRentActuallyPresentAndPositive && isAnnualRentActuallyPresentAndPositive) {
+                rentSelectionError.classList.remove('hidden');
+                rentSelectionError.textContent = 'Lütfen aylık veya yıllık kira bedelinden sadece birini girin.';
+                isValidForm = false;
+            }
+
+            if (!isValidForm) {
+                return; // Eğer form geçerli değilse hesaplamayı durdur
+            }
+
+            let baseMonthlyRentForStopaj;
+            let totalContractRentForFees; // Bu aynı zamanda stopajsız kira bedelidir
+
+            // Toplam Sözleşme Kira Bedeli (Harç ve Damga Vergisi Matrahı - Stopajsız Kira Bedeli) hesapla
+            if (isMonthlyRentActuallyPresentAndPositive) {
+                totalContractRentForFees = monthlyRentParsed * 12 * leasePeriodYears;
+                baseMonthlyRentForStopaj = monthlyRentParsed;
+            } else { // Bu noktada isAnnualRentActuallyPresentAndPositive'in doğru olduğunu biliyoruz.
+                totalContractRentForFees = annualRentParsed * leasePeriodYears;
+                baseMonthlyRentForStopaj = annualRentParsed / 12; // Aylık eşdeğer
+            }
+
+            // Sabit oranlar
+            const stampDutyRate = 0.00189; // Binde 1.89
+            const tapuHarciRate = 0.00683; // Binde 6.83 (Yeni Tapu Harcı Oranı)
+
+            // Kira Bedeli Hesaplamaları (Toplam Sözleşme Değeri Olarak)
+            const totalNetStopajliKiraBedeli = (baseMonthlyRentForStopaj * 1.25) * 12 * leasePeriodYears;
+            const totalBrutStopajliKiraBedeli = (baseMonthlyRentForStopaj * 1.20) * 12 * leasePeriodYears;
+
+            // Damga Vergisi Hesaplamaları
+            let estimatedStampDuty = totalContractRentForFees * stampDutyRate; // Stopajsız Kira Bedeli Üzerinden DV
+            let netStopajliDamgaVergisi = totalNetStopajliKiraBedeli * stampDutyRate;
+            let brutStopajliDamgaVergisi = totalBrutStopajliKiraBedeli * stampDutyRate;
+
+            // Eğer sözleşme noterde düzenlenmişse, damga vergilerini 0 yap
+            if (notaryContractStatus === 'yes') {
+                estimatedStampDuty = 0;
+                netStopajliDamgaVergisi = 0;
+                brutStopajliDamgaVergisi = 0;
+            }
+
+            // Tapu Harcı Hesaplamaları (Yeni oran ile)
+            const stopajsizTapuHarci = totalContractRentForFees * tapuHarciRate;
+            const netStopajliTapuHarci = totalNetStopajliKiraBedeli * tapuHarciRate;
+            const brutTapuHarci = totalBrutStopajliKiraBedeli * tapuHarciRate;
+
+            // Sonuçları göster
+            stopajsizKiraBedeliResult.textContent = formatCurrency(totalContractRentForFees);
+            netStopajliKiraBedeliResult.textContent = formatCurrency(totalNetStopajliKiraBedeli);
+            brutStopajliKiraBedeliResult.textContent = formatCurrency(totalBrutStopajliKiraBedeli);
+
+            stampDutyResult.textContent = formatCurrency(estimatedStampDuty);
+            netStopajliDamgaVergisiResult.textContent = formatCurrency(netStopajliDamgaVergisi);
+            brutStopajliDamgaVergisiResult.textContent = formatCurrency(brutStopajliDamgaVergisi);
+
+            stopajsizTapuHarciResult.textContent = formatCurrency(stopajsizTapuHarci);
+            netStopajliTapuHarciResult.textContent = formatCurrency(netStopajliTapuHarci);
+            brutStopajliTapuHarciResult.textContent = formatCurrency(brutTapuHarci);
+
+            resultsDiv.classList.remove('hidden'); // Sonuçlar div'ini görünür yap
+        }
+
+        // Para birimi formatlama fonksiyonu
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('tr-TR', {
+                style: 'currency',
+                currency: 'TRY',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        // Sayfa yüklendiğinde veya giriş değiştiğinde hata mesajlarını gizle
+        document.addEventListener('DOMContentLoaded', () => {
+            monthlyRentInput.addEventListener('input', () => {
+                formatNumberInputDisplay(monthlyRentInput);
+                clearOtherRentField('annualRent');
+            });
+            monthlyRentInput.addEventListener('blur', () => {
+                validateInput(monthlyRentInput, 'monthlyRentError');
+            });
+
+            annualRentInput.addEventListener('input', () => {
+                formatNumberInputDisplay(annualRentInput);
+                clearOtherRentField('monthlyRent');
+            });
+            annualRentInput.addEventListener('blur', () => {
+                validateInput(annualRentInput, 'annualRentError');
+            });
+
+            leasePeriodYearsInput.addEventListener('input', () => {
+                leasePeriodYearsError.classList.add('hidden');
+            });
+            leasePeriodYearsInput.addEventListener('blur', () => {
+                validateInput(leasePeriodYearsInput, 'leasePeriodYearsError');
+            });
+
+            notaryContractSelect.addEventListener('change', () => {
+                notaryContractError.classList.add('hidden');
+                // Seçenek değiştiğinde placeholder davranışını simüle etmek için label'ı yukarı taşı
+                if (notaryContractSelect.value !== "") {
+                    notaryContractSelect.nextElementSibling.classList.add('input-group-active-label');
+                } else {
+                    notaryContractSelect.nextElementSibling.classList.remove('input-group-active-label');
+                }
+                validateInput(notaryContractSelect, 'notaryContractError'); // Add validation on change
+            });
+        });
+    </script>
+</body>
+</html>

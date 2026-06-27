@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kesir Hesaplama - Mehmet Aydoğdu</title>
+    <style>
+        /* Stil bölümü öncekiyle aynı kalır... */
+        body {
+            font-family: 'Nunito', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f7f7f7;
+            margin: 0;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+        .header {
+            font-size: 36px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+        .calculator-container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 800px;
+            margin-bottom: 40px;
+        }
+        #toplama-bolumu, #diger-islemler-bolumu {
+            width: 100%;
+        }
+        #toplama-bolumu .calculator-container,
+        #diger-islemler-bolumu .calculator-container {
+            width: 95%;
+            margin: 0 auto 40px;
+        }
+        .fractions-input {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+        .fraction-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .fraction-part {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 18px;
+            text-align: center;
+            width: 120px;
+            box-sizing: border-box;
+        }
+        .fraction-part::placeholder {
+            color: #aaa;
+        }
+        .fraction-line {
+            border-bottom: 2px solid #333;
+            width: 120px;
+            margin: 8px 0;
+        }
+        .operator {
+            font-size: 28px;
+            color: #555;
+        }
+        select {
+            padding: 12px;
+            font-size: 18px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            background-color: #eee;
+        }
+        .calculate-button {
+            padding: 15px 30px;
+            font-size: 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            transition: background-color 0.3s ease;
+            margin-top: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        #toplama-button {
+            background-color: #4CAF50;
+        }
+        #toplama-button:hover {
+            background-color: #45a049;
+        }
+        #diger-islemler-button {
+            background-color: #007bff;
+        }
+        #diger-islemler-button:hover {
+            background-color: #0056b3;
+        }
+        #toplama-result, #diger-islemler-result {
+            margin-top: 30px;
+            font-size: 22px;
+            font-weight: bold;
+            min-width: 300px;
+            word-break: break-all;
+            color: #333;
+        }
+        .error {
+            color: #f44336;
+            margin-top: 20px;
+        }
+        .developer-info {
+            margin-top: 50px;
+            text-align: center;
+            color: #777;
+            font-size: 16px;
+        }
+        .developer-name {
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="header">Kesir Hesaplama</div>
+
+    <div id="toplama-bolumu">
+        <div class="calculator-container">
+            <h3>Toplama İşlemi</h3>
+            <div id="toplama-inputs">
+                <div class="fractions-input">
+                    <div class="fraction-container">
+                        <input type="number" id="toplama-pay1" class="fraction-part" placeholder="Pay" min="1">
+                        <div class="fraction-line"></div>
+                        <input type="number" id="toplama-payda1" class="fraction-part" placeholder="Payda" min="1">
+                    </div>
+                    <span class="operator">+</span>
+                    <div class="fraction-container">
+                        <input type="number" id="toplama-pay2" class="fraction-part" placeholder="Pay" min="1">
+                        <div class="fraction-line"></div>
+                        <input type="number" id="toplama-payda2" class="fraction-part" placeholder="Payda" min="1">
+                    </div>
+                    <span class="operator">+</span>
+                    <div class="fraction-container">
+                        <input type="number" id="toplama-pay3" class="fraction-part" placeholder="Pay" min="1">
+                        <div class="fraction-line"></div>
+                        <input type="number" id="toplama-payda3" class="fraction-part" placeholder="Payda" min="1">
+                    </div>
+                    <span class="operator">+</span>
+                    <div class="fraction-container">
+                        <input type="number" id="toplama-pay4" class="fraction-part" placeholder="Pay" min="1">
+                        <div class="fraction-line"></div>
+                        <input type="number" id="toplama-payda4" class="fraction-part" placeholder="Payda" min="1">
+                    </div>
+                    <span class="operator">+</span>
+                    <div class="fraction-container">
+                        <input type="number" id="toplama-pay5" class="fraction-part" placeholder="Pay" min="1">
+                        <div class="fraction-line"></div>
+                        <input type="number" id="toplama-payda5" class="fraction-part" placeholder="Payda" min="1">
+                    </div>
+                </div>
+            </div>
+            <button id="toplama-button" class="calculate-button" onclick="addFractions()">Topla</button>
+            <div id="toplama-result" class="result"></div>
+            <div id="toplama-error" class="error"></div>
+        </div>
+    </div>
+
+    <div id="diger-islemler-bolumu">
+        <div class="calculator-container">
+            <h3>Diğer İşlemler</h3>
+            <div class="fractions-input">
+                <div class="fraction-container">
+                    <input type="number" id="diger-pay1" class="fraction-part" placeholder="Pay" min="1">
+                    <div class="fraction-line"></div>
+                    <input type="number" id="diger-payda1" class="fraction-part" placeholder="Payda" min="1">
+                </div>
+                <select id="diger-islem">
+                    <option value="-">Çıkarma</option>
+                    <option value="*">Çarpma</option>
+                    <option value="/">Bölme</option>
+                </select>
+                <div class="fraction-container">
+                    <input type="number" id="diger-pay2" class="fraction-part" placeholder="Pay" min="1">
+                    <div class="fraction-line"></div>
+                    <input type="number" id="diger-payda2" class="fraction-part" placeholder="Payda" min="1">
+                </div>
+            </div>
+            <button id="diger-islemler-button" class="calculate-button" onclick="calculateOtherFractions()">Hesapla</button>
+            <div id="diger-islemler-result" class="result"></div>
+            <div id="diger-islemler-error" class="error"></div>
+        </div>
+    </div>
+
+    <div class="developer-info">
+        <span>Hazırlayan:</span> <span class="developer-name">Mehmet Aydoğdu</span>
+    </div>
+
+    <script>
+        function gcd(a, b) {
+            return b === 0 ? a : gcd(b, a % b);
+        }
+
+        function simplifyFraction(pay, payda) {
+            if (payda === 0) {
+                return "Tanımsız";
+            }
+            const commonDivisor = gcd(Math.abs(pay), Math.abs(payda));
+            const simplifiedPay = pay / commonDivisor;
+            const simplifiedPayda = payda / commonDivisor;
+            return `${simplifiedPay}/${simplifiedPayda}`;
+        }
+
+        function addFractions() {
+            const pays = [];
+            const paydas = [];
+            const errorDiv = document.getElementById('toplama-error');
+            const resultDiv = document.getElementById('toplama-result');
+
+            for (let i = 1; i <= 5; i++) {
+                const payStr = document.getElementById(`toplama-pay${i}`).value;
+                const paydaStr = document.getElementById(`toplama-payda${i}`).value;
+
+                if (payStr !== "" && paydaStr !== "") {
+                    const pay = parseInt(payStr);
+                    const payda = parseInt(paydaStr);
+
+                    if (isNaN(pay) || isNaN(payda)) {
+                        errorDiv.textContent = "Lütfen geçerli sayı girin.";
+                        resultDiv.textContent = "";
+                        return;
+                    }
+                    if (pay <= 0 || payda <= 0) {
+                        errorDiv.textContent = "Lütfen pozitif sayı girin.";
+                        resultDiv.textContent = "";
+                        return;
+                    }
+                    if (payda === 0) {
+                        errorDiv.textContent = `Kesir ${i} için payda sıfır olamaz.`;
+                        resultDiv.textContent = "";
+                        return;
+                    }
+                    pays.push(pay);
+                    paydas.push(payda);
+                } else if ((payStr !== "" && paydaStr === "") || (payStr === "" && paydaStr !== "")) {
+                    errorDiv.textContent = `Kesir ${i} için hem pay hem de payda girilmelidir.`;
+                    resultDiv.textContent = "";
+                    return;
+                }
+            }
+
+            if (pays.length < 2) {
+                errorDiv.textContent = "Toplama işlemi için en az iki kesir girin.";
+                resultDiv.textContent = "";
+                return;
+            }
+
+            let ortakPayda = paydas[0];
+            let toplamPay = pays[0];
+
+            for (let i = 1; i < pays.length; i++) {
+                toplamPay = (toplamPay * paydas[i]) + (pays[i] * ortakPayda);
+                ortakPayda = ortakPayda * paydas[i];
+
+                const ebob = gcd(toplamPay, ortakPayda);
+                toplamPay /= ebob;
+                ortakPayda /= ebob;
+            }
+
+            errorDiv.textContent = "";
+            resultDiv.textContent = `Sonuç: ${simplifyFraction(toplamPay, ortakPayda)}`;
+        }
+
+        function calculateOtherFractions() {
+            const pay1Str = document.getElementById('diger-pay1').value;
+            const payda1Str = document.getElementById('diger-payda1').value;
+            const pay2Str = document.getElementById('diger-pay2').value;
+            const payda2Str = document.getElementById('diger-payda2').value;
+            const operation = document.getElementById('diger-islem').value;
+            const resultDiv = document.getElementById('diger-islemler-result');
+            const errorDiv = document.getElementById('diger-islemler-error');
+
+            if (pay1Str === "" || payda1Str === "" || pay2Str === "" || payda2Str === "") {
+                errorDiv.textContent = "Lütfen her iki kesir için de pay ve payda girin.";
+                resultDiv.textContent = "";
+                return;
+            }
+
+            const pay1 = parseInt(pay1Str);
+            const payda1 = parseInt(payda1Str);
+            const pay2 = parseInt(pay2Str);
+            const payda2 = parseInt(payda2Str);
+
+            if (isNaN(pay1) || isNaN(payda1) || isNaN(pay2) || isNaN(payda2)) {
+                errorDiv.textContent = "Lütfen geçerli sayı girin.";
+                resultDiv.textContent = "";
+                return;
+            }
+
+            if (pay1 <= 0 || payda1 <= 0 || pay2 <= 0 || payda2 <= 0) {
+                errorDiv.textContent = "Lütfen pozitif sayı girin.";
+                resultDiv.textContent = "";
+                return;
+            }
+
+            if (payda1 === 0 || payda2 === 0) {
+                errorDiv.textContent = "Payda sıfır olamaz.";
+                resultDiv.textContent = "";
+                return;
+            }
+
+            let resultPay;
+            let resultPayda;
+
+            switch (operation) {
+                case '-':
+                    resultPay = (pay1 * payda2) - (pay2 * payda1);
+                    resultPayda = payda1 * payda2;
+                    break;
+                case '*':
+                    resultPay = pay1 * pay2;
+                    resultPayda = payda1 * payda2;
+                    break;
+                case '/':
+                    if (pay2 === 0) {
+                        errorDiv.textContent = "İkinci kesirin payı sıfır olamaz (bölme işlemi).";
+                        resultDiv.textContent = "";
+                        return;
+                    }
+                    resultPay = pay1 * payda2;
+                    resultPayda = payda1 * pay2;
+                    break;
+                default:
+                    errorDiv.textContent = "Geçersiz işlem.";
+                    resultDiv.textContent = "";
+                    return;
+            }
+
+            errorDiv.textContent = "";
+            resultDiv.textContent = `Sonuç: ${simplifyFraction(resultPay, resultPayda)}`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profesyonel Geri Sayım Aracı</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-color: #1a1a2e;
+            --container-bg: #2a2a47;
+            --primary-color: #e94560;
+            --secondary-color: #4d96ff;
+            --text-color: #fff;
+            --muted-text: #aaa;
+            --button-disabled: #6c757d;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            background-color: var(--container-bg);
+            padding: 40px 60px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            transform-style: preserve-3d;
+            animation: fade-in 1s ease-out;
+        }
+
+        @keyframes fade-in {
+            0% { opacity: 0; transform: translateY(-20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .inputs-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 10px;
+            font-size: 20px;
+            text-align: center;
+            border: none;
+            border-radius: 8px;
+            background-color: #3b3b64;
+            color: var(--text-color);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+            -moz-appearance: textfield;
+            transition: all 0.3s ease;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .time-label {
+            font-size: 14px;
+            color: var(--muted-text);
+            margin-top: 5px;
+        }
+
+        .timer-display {
+            font-size: 6rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin: 20px 0;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #c9354e;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background-color: var(--button-disabled);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .message {
+            color: #f8d7da;
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            height: 20px;
+        }
+
+        .audio-controls {
+            margin-bottom: 20px;
+        }
+
+        .audio-controls label {
+            color: var(--muted-text);
+            margin-right: 10px;
+        }
+
+        .audio-controls select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid var(--muted-text);
+            background-color: #3b3b64;
+            color: var(--text-color);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .audio-controls select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 2px rgba(77, 150, 255, 0.5);
+        }
+
+        .alert-active {
+            animation: pulse-border 1.5s infinite;
+        }
+        
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(233, 69, 96, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(233, 69, 96, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(233, 69, 96, 0); }
+        }
+
+        .fireworks-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: currentColor;
+            border-radius: 50%;
+            animation: firework 1.5s forwards cubic-bezier(0.1, 0.8, 0.5, 1.2);
+            opacity: 0;
+            transform-style: preserve-3d;
+        }
+        @keyframes firework {
+            0% {
+                transform: scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(0.2) translate(var(--x), var(--y));
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainContainer">
+    <h1>Geri Sayım Aracı</h1>
+    <div class="inputs-group">
+        <div class="input-item">
+            <input type="number" id="minutes" placeholder="00" min="0" value="0">
+            <span class="time-label">Dakika</span>
+        </div>
+        <div class="input-item">
+            <input type="number" id="seconds" placeholder="00" min="0" max="59" value="0">
+            <span class="time-label">Saniye</span>
+        </div>
+    </div>
+    <div class="audio-controls">
+        <label for="alarmSoundSelect">Alarm Sesi:</label>
+        <select id="alarmSoundSelect">
+            <option value="notification-18-270129.mp3">Ding</option>
+            <option value="notification-22-270130.mp3">Beep</option>
+        </select>
+    </div>
+    <div class="timer-display" id="display">00:00</div>
+    <button id="startBtn">Başlat</button>
+    <div class="message" id="message"></div>
+</div>
+
+<audio id="alarmSound1" src="notification-18-270129.mp3" preload="auto"></audio>
+<audio id="alarmSound2" src="notification-22-270130.mp3" preload="auto"></audio>
+<div id="fireworks" class="fireworks-container"></div>
+
+<script>
+    const minutesInput = document.getElementById('minutes');
+    const secondsInput = document.getElementById('seconds');
+    const startBtn = document.getElementById('startBtn');
+    const display = document.getElementById('display');
+    const message = document.getElementById('message');
+    const fireworksContainer = document.getElementById('fireworks');
+    const alarmSoundSelect = document.getElementById('alarmSoundSelect');
+    const alarmSound1 = document.getElementById('alarmSound1');
+    const alarmSound2 = document.getElementById('alarmSound2');
+    const mainContainer = document.getElementById('mainContainer');
+
+    let countdownInterval;
+
+    startBtn.addEventListener('click', () => {
+        clearInterval(countdownInterval);
+        message.textContent = '';
+        fireworksContainer.innerHTML = '';
+        mainContainer.classList.remove('alert-active');
+        
+        alarmSound1.pause();
+        alarmSound1.currentTime = 0;
+        alarmSound2.pause();
+        alarmSound2.currentTime = 0;
+
+        let minutes = parseInt(minutesInput.value, 10) || 0;
+        let seconds = parseInt(secondsInput.value, 10) || 0;
+        let totalSeconds = minutes * 60 + seconds;
+
+        if (totalSeconds <= 0) {
+            message.textContent = 'Lütfen geçerli bir süre girin.';
+            return;
+        }
+
+        startBtn.disabled = true;
+        startBtn.textContent = 'Geri Sayım Başladı...';
+
+        updateDisplay(totalSeconds);
+
+        countdownInterval = setInterval(() => {
+            totalSeconds--;
+            updateDisplay(totalSeconds);
+
+            if (totalSeconds <= 0) {
+                clearInterval(countdownInterval);
+                updateDisplay(0);
+                message.textContent = '🎉 Süre Doldu!';
+                createFireworksEffect();
+                playSelectedAlarm();
+                mainContainer.classList.add('alert-active');
+                
+                setTimeout(() => {
+                    resetForNextCountdown();
+                }, 3000); // 3 saniye sonra sıfırla
+            }
+        }, 1000);
+    });
+
+    function updateDisplay(totalSeconds) {
+        let mins = Math.floor(totalSeconds / 60);
+        let secs = totalSeconds % 60;
+        
+        const formattedMins = String(mins).padStart(2, '0');
+        const formattedSecs = String(secs).padStart(2, '0');
+        
+        display.textContent = `${formattedMins}:${formattedSecs}`;
+    }
+
+    function playSelectedAlarm() {
+        const selectedSound = alarmSoundSelect.value;
+        let audioToPlay;
+
+        if (selectedSound === 'notification-18-270129.mp3') {
+            audioToPlay = alarmSound1;
+        } else if (selectedSound === 'notification-22-270130.mp3') {
+            audioToPlay = alarmSound2;
+        }
+
+        if (audioToPlay) {
+            audioToPlay.play().catch(e => {
+                console.error('Ses çalma hatası:', e);
+                // Ses çalma hatası durumunda görsel uyarıyı güçlendir
+                mainContainer.classList.add('alert-active');
+            });
+        }
+    }
+
+    function createFireworksEffect() {
+        const colors = ['#ff6b6b', '#f9c22e', '#48e5c2', '#4d96ff', '#e94560', '#a2d2ff', '#b8f2e6'];
+        const displayRect = display.getBoundingClientRect();
+        const centerX = displayRect.left + displayRect.width / 2;
+        const centerY = displayRect.top + displayRect.height / 2;
+
+        for (let i = 0; i < 70; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.color = colors[Math.floor(Math.random() * colors.length)];
+            
+            const size = Math.random() * 8 + 4;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+
+            const x = (Math.random() - 0.5) * 400;
+            const y = (Math.random() - 0.5) * 400;
+            particle.style.setProperty('--x', `${x}px`);
+            particle.style.setProperty('--y', `${y}px`);
+
+            particle.style.left = `${centerX}px`;
+            particle.style.top = `${centerY}px`;
+            fireworksContainer.appendChild(particle);
+        }
+
+        setTimeout(() => {
+            fireworksContainer.innerHTML = '';
+        }, 1500);
+    }
+    
+    function resetForNextCountdown() {
+        startBtn.disabled = false;
+        startBtn.textContent = 'Başlat';
+        message.textContent = 'Yeni bir süre girin!';
+        mainContainer.classList.remove('alert-active');
+    }
+</script>
+</body>
+</html>

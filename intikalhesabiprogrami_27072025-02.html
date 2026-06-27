@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İntikal Hesaplama Programı ve Kesir Sadeleştirici - Mehmet AYDOĞDU</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Google Fonts'tan Inter fontunu dahil et */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+        /* Genel bileşen stilleri */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .section-title {
+          @apply font-semibold text-lg mt-6 mb-2 border-b border-gray-300 pb-1;
+        }
+        .label {
+          @apply block font-semibold mb-1;
+        }
+        .input {
+          @apply border border-gray-300 p-2 w-full rounded-md bg-white focus:ring-blue-400 focus:border-blue-400 focus:outline-none transition duration-200;
+        }
+        /* Giriş yapılacak input'lar için arka plan rengi */
+        .input.input-entry {
+            @apply bg-yellow-100; /* Daha belirgin bir sarı */
+        }
+        
+        /* Zorunlu alanlar için yıldız işareti */
+        .label.required::after, .grid-label .required-text::after, th.required::after {
+          content: ' *';
+          color: red;
+          font-weight: bold;
+        }
+        
+        /* Tablo başlıkları için ortak stil */
+        th {
+            @apply px-4 py-2 text-left text-xs font-medium uppercase tracking-wider !important;
+            @apply font-bold !important; /* Tailwind'i ezmek için !important */
+            background-color: #E0F2F7; /* Açık gökyüzü mavisi */
+            color: #2B6CB0; /* Koyu mavi metin */
+            border: 1px solid #BFDBFE; /* Hafif mavi kenarlık */
+        }
+        td {
+            @apply px-4 py-2 !important;
+            border: 1px solid #E5E7EB; /* Gri kenarlık */
+        }
+
+        /* Mirasçı giriş tablosu için özel stil */
+        #mirascilar_table th {
+            @apply px-3 py-2 text-left text-sm !important;
+            background-color: #D6EAF8; /* Daha açık mavi */
+            color: #2C5282; /* Orta koyu mavi */
+        }
+        #mirascilar_table td {
+            @apply px-3 py-2 !important;
+            border: 1px solid #D1D5DB; /* Hafif gri kenarlık */
+        }
+        /* Anlık yüzölçümü gösterilen hücre için özel stil */
+        #mirascilar_table .calculated-area-cell {
+            @apply bg-blue-50 text-blue-900 font-bold !important;
+            vertical-align: middle;
+            text-align: center;
+        }
+        
+        /* Sonuç tablosu için özel stil */
+        #results_table th {
+            background-color: #E0F2F7; /* Açık gökyüzü mavisi */
+            color: #2B6CB0; /* Koyu mavi metin */
+        }
+        #results_table tbody tr {
+            @apply text-green-700 font-semibold !important;
+        }
+
+        /* Print-specific styles */
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                font-family: 'Inter', sans-serif;
+            }
+            /* no-print sınıfını sadece butonlar ve hata mesajı için gizle */
+            .no-print {
+                display: none !important;
+            }
+            .print-area {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0 auto;
+                padding: 20mm;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                border: none !important;
+                background: none !important;
+                display: block;
+            }
+            .print-area h1 {
+                text-align: center;
+                font-size: 24pt;
+                color: #2c3e50 !important;
+                margin-bottom: 20px;
+                font-weight: 800;
+            }
+            .print-area .ada-parsel-print {
+                font-size: 11pt;
+                margin-bottom: 15px;
+                text-align: center;
+                font-weight: bold;
+                color: #333 !important;
+            }
+            /* Fieldset'ler print'te de görünür olsun */
+            .print-area fieldset {
+                border: 1px solid #ccc !important;
+                background: #fff !important; /* Printte renkli arka planları beyaza çevir */
+                padding: 15px !important;
+                margin-bottom: 20px !important;
+                page-break-inside: avoid;
+            }
+            .print-area legend {
+                font-weight: bold;
+                color: #333 !important;
+                font-size: 14pt;
+                background-color: white !important;
+                padding: 0 5px;
+            }
+            .print-area table {
+                width: 100%;
+                border-collapse: collapse; /* Kenarlıkların birleşmesini sağlar */
+                margin-top: 20px;
+            }
+            .print-area th, .print-area td {
+                border: 1px solid #ddd;
+                padding: 8px;
+                text-align: left;
+                font-size: 10pt;
+                vertical-align: top;
+            }
+            .print-area th {
+                background-color: #f2f2f2 !important;
+                font-weight: bold !important; /* Başlıklar print'te de koyu olsun */
+                color: #444 !important;
+            }
+            .print-area .text-green-700 { color: #15803d !important; }
+            .print-area .font-semibold { font-weight: 600 !important; }
+            .print-area .text-sm { font-size: 0.85rem !important; }
+            .print-area .text-xs { font-size: 0.75rem !important; }
+            .print-area .text-center { text-align: center !important; }
+
+            .print-footer {
+                position: fixed;
+                bottom: 20mm;
+                left: 50%;
+                transform: translateX(-50%);
+                width: calc(100% - 40mm);
+                text-align: center;
+                font-size: 9pt;
+                color: #555 !important;
+                padding-top: 10px;
+                border-top: 1px solid #eee !important;
+            }
+            .print-footer p {
+                margin: 2px 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        // --- Yardımcı Fonksiyonlar ---
+        const gcd = (a, b) => {
+            // EBOB fonksiyonunu negatif sayılar ve ondalık kısımlar için düzelt
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b) {
+                [a, b] = [b, a % b];
+            }
+            return a;
+        };
+
+        const simplifyFraction = (numerator, denominator) => {
+            if (numerator === 0) return { numerator: 0, denominator: 1 };
+            if (denominator === 0) return { numerator: numerator > 0 ? (numerator === 0 ? 0 : 1) : -1, denominator: 0 }; 
+
+            const commonDivisor = gcd(numerator, denominator);
+            return {
+                numerator: numerator / commonDivisor,
+                denominator: denominator / commonDivisor
+            };
+        };
+
+        const toFraction = (decimal) => {
+            if (decimal === 0) return { numerator: 0, denominator: 1 };
+            
+            const tolerance = 1.0E-10; // Daha az hassasiyet, daha basit kesirler için
+            let h1 = 1, h2 = 0, k1 = 0, k2 = 1, b = decimal;
+
+            for (let i = 0; i < 100; i++) { // İterasyon sayısını azalttık
+                const a = Math.floor(b);
+                let aux = h1; h1 = a * h1 + h2; h2 = aux;
+                aux = k1; k1 = a * k1 + k2; k2 = aux;
+
+                // Ondalık değer ile kesir arasındaki farkı kontrol et
+                // Toleransı artırarak daha basit kesirler bulmayı hedefle
+                if (Math.abs(decimal - h1 / k1) < tolerance || Math.abs(b - a) < tolerance) {
+                    return simplifyFraction(h1, k1);
+                }
+                if (b === a) break;
+                b = 1 / (b - a);
+            }
+            // If not found within tolerance/iterations, return decimal as a large-denominator fraction
+            const num = Math.round(decimal * 1e10); // 10 basamak hassasiyet
+            const den = 1e10;
+            return simplifyFraction(num, den);
+        };
+
+
+        // Ana Uygulama Bileşeni
+        function App() {
+            const [adaParselNo, setAdaParselNo] = useState('');
+            const [tasinmazinYuzolcumu, setTasinmazinYuzolcumu] = useState('0.00'); // Virgülden sonra 2 basamak
+            const [murisPay, setMurisPay] = useState('1'); // String olarak tutalım, sayısal işlemlerde parse ederiz
+            const [murisPayda, setMurisPayda] = useState('1'); // String olarak tutalım
+            const [mirascilar, setMirascilar] = useState([
+                { id: 1, name: '', initialPay: '1', initialPayda: '1', calculatedYuzolcumu: '0.00' } // 2 basamak
+            ]);
+            const [results, setResults] = useState([]);
+            const [errorMessage, setErrorMessage] = useState('');
+            const [showResults, setShowResults] = useState(false);
+            const [printReady, setPrintReady] = useState(false);
+            const [excelReady, setExcelReady] = useState(false); // Excel butonu için state
+
+            // Murisin gerçek hissesi yüzölçümü hesaplaması
+            const murisGercekHissesiYuzolcumu = (
+                parseFloat(tasinmazinYuzolcumu.replace(',', '.')) || 0
+            ) * (parseFloat(murisPay) / (parseFloat(murisPayda) === 0 ? 1 : parseFloat(murisPayda)));
+
+            // Anlık mirasçı yüzölçümü hesaplaması
+            const calculateMirascilarYuzolcumu = useCallback(() => {
+                const currentTasinmazYuzolcumu = parseFloat(tasinmazinYuzolcumu.replace(',', '.')) || 0;
+                const currentMurisPay = parseFloat(murisPay) || 0;
+                const currentMurisPayda = parseFloat(murisPayda) || 1; // Payda 0 olmasın
+                
+                let updatedMirascilar = [...mirascilar];
+
+                // Eğer taşınmaz yüzölçümü veya muris hissesi geçerli değilse veya sıfırsa, mirasçı yüzölçümlerini sıfırla
+                if (isNaN(currentTasinmazYuzolcumu) || currentTasinmazYuzolcumu <= 0 || 
+                    isNaN(currentMurisPay) || isNaN(currentMurisPayda) || currentMurisPayda === 0 || 
+                    currentMurisPay < 0 || currentMurisPayda < 0) {
+                    setMirascilar(prev => prev.map(m => ({ ...m, calculatedYuzolcumu: '0.00' })));
+                    return;
+                }
+
+                // Murisin taşınmazdaki ondalık hissesi
+                const murisDecimalShareOfTasinmaz = currentMurisPay / currentMurisPayda;
+
+                updatedMirascilar = updatedMirascilar.map(m => {
+                    const mirasciPay = parseFloat(m.initialPay) || 0;
+                    const mirasciPayda = parseFloat(m.initialPayda) || 1; // Payda 0 olmasın
+                    let mirasciAnlikYuzolcumu = 0;
+
+                    if (!isNaN(mirasciPay) && !isNaN(mirasciPayda) && mirasciPayda !== 0 && mirasciPay >= 0 && mirasciPayda >= 0) {
+                        // Mirasçının yüzölçümü = Taşınmaz Yüzölçümü * (Muris Pay / Muris Payda) * (Mirasçı Pay / Mirasçı Payda)
+                        mirasciAnlikYuzolcumu = currentTasinmazYuzolcumu * murisDecimalShareOfTasinmaz * (mirasciPay / mirasciPayda);
+                    }
+                    return { ...m, calculatedYuzolcumu: mirasciAnlikYuzolcumu.toFixed(2) }; // 2 basamak
+                });
+                setMirascilar(updatedMirascilar);
+            }, [tasinmazinYuzolcumu, murisPay, murisPayda, mirascilar]);
+
+            // Ana girdi veya mirasçı pay/payda değiştiğinde anlık yüzölçümlerini güncelle
+            useEffect(() => {
+                calculateMirascilarYuzolcumu();
+            }, [tasinmazinYuzolcumu, murisPay, murisPayda, calculateMirascilarYuzolcumu]);
+
+            const handleTasinmazinYuzolcumuChange = (e) => {
+                const inputValue = e.target.value;
+                // Sadece sayı, virgül ve nokta karakterlerine izin ver
+                const cleanedValue = inputValue.replace(/[^0-9.,]/g, ''); 
+                // Noktaları virgüle, virgülleri noktaya çevirme veya birden fazla noktayı/virgülü engelleme mantığı
+                const dotSeparated = cleanedValue.replace(',', '.');
+                
+                // Sadece bir tane nokta olmasına izin ver
+                const parts = dotSeparated.split('.');
+                let finalValue = parts[0];
+                if (parts.length > 1) {
+                    finalValue += '.' + parts.slice(1).join('');
+                }
+
+                // Virgülden sonra 2 basamakla kısıtla (ama kullanıcı yazarken kısıtlama yapma)
+                setTasinmazinYuzolcumu(finalValue);
+            };
+
+            const handleTasinmazinYuzolcumuBlur = () => {
+                let numericValue = parseFloat(tasinmazinYuzolcumu.replace(',', '.'));
+                if (isNaN(numericValue)) {
+                    numericValue = 0;
+                }
+                setTasinmazinYuzolcumu(numericValue.toFixed(2).replace('.', ',')); // 2 basamak ve virgülle formatla
+            };
+
+            const handleTasinmazinYuzolcumuFocus = () => {
+                // Eğer değer "0,00" ise boşalt, aksi takdirde tam değeri göster
+                if (parseFloat(tasinmazinYuzolcumu.replace(',', '.')) === 0) {
+                    setTasinmazinYuzolcumu('');
+                } else {
+                    setTasinmazinYuzolcumu(parseFloat(tasinmazinYuzolcumu.replace(',', '.')).toString().replace('.', ','));
+                }
+            };
+
+            const addMirascilar = () => {
+                setMirascilar(prev => [
+                    ...prev,
+                    { id: prev.length ? Math.max(...prev.map(m => m.id)) + 1 : 1, name: '', initialPay: '1', initialPayda: '1', calculatedYuzolcumu: '0.00' }
+                ]);
+            };
+
+            const removeMirascilar = (id) => {
+                setMirascilar(prev => {
+                    const updated = prev.filter(m => m.id !== id);
+                    if (updated.length === 0) {
+                        return [{ id: 1, name: '', initialPay: '1', initialPayda: '1', calculatedYuzolcumu: '0.00' }]; 
+                    }
+                    return updated;
+                });
+            };
+
+            const handleMirascilarChange = (id, field, value) => {
+                // Sadece sayısal girişler için
+                if (field === 'initialPay' || field === 'initialPayda') {
+                    // Sadece sayısal değerlere izin ver
+                    const cleanedValue = value.replace(/[^0-9]/g, ''); 
+                    setMirascilar(prev => prev.map(m => 
+                        m.id === id ? { ...m, [field]: cleanedValue } : m
+                    ));
+                } else {
+                    setMirascilar(prev => prev.map(m => 
+                        m.id === id ? { ...m, [field]: value } : m
+                    ));
+                }
+            };
+
+            const handleCalculate = () => {
+                setErrorMessage('');
+                setShowResults(false);
+                setPrintReady(false);
+                setExcelReady(false); // Hesaplama yapılınca excel butonu pasif başlasın
+
+                const currentTasinmazYuzolcumu = parseFloat(tasinmazinYuzolcumu.replace(',', '.')) || 0;
+                const currentMurisPay = parseFloat(murisPay) || 0;
+                const currentMurisPayda = parseFloat(murisPayda) || 1;
+
+                // Validasyonlar
+                if (isNaN(currentMurisPay) || currentMurisPayda === 0 || currentMurisPay < 0 || currentMurisPayda < 0) {
+                    setErrorMessage('Muris hissesi geçerli pozitif sayılardan oluşmalı ve payda sıfır olmamalıdır.');
+                    return;
+                }
+                const murisDecimalShare = currentMurisPay / currentMurisPayda;
+
+                // Geçerli mirasçı girişi kontrolü (adı boş olsa bile pay/payda geçerli olmalı)
+                const validMirascilarCount = mirascilar.filter(m => {
+                    const pay = parseFloat(m.initialPay);
+                    const payda = parseFloat(m.initialPayda);
+                    return !isNaN(pay) && !isNaN(payda) && payda !== 0 && pay >= 0 && payda >= 0;
+                }).length;
+
+                if (mirascilar.length === 0 || validMirascilarCount === 0) {
+                    setErrorMessage('En az bir geçerli mirasçı girişi olmalıdır. Lütfen mirasçı bilgilerini kontrol ediniz.');
+                    return;
+                }
+
+                // Mirasçıların toplam payı kontrolü (sıfır olmaması için)
+                let totalMirascilarInitialPayDecimal = 0;
+                mirascilar.forEach(m => {
+                    const pay = parseFloat(m.initialPay);
+                    const payda = parseFloat(m.initialPayda);
+                    if (!isNaN(pay) && !isNaN(payda) && payda !== 0 && pay >= 0 && payda >= 0) {
+                        totalMirascilarInitialPayDecimal += (pay / payda);
+                    }
+                });
+
+                if (totalMirascilarInitialPayDecimal === 0) {
+                    setErrorMessage('Mirasçıların toplam payı sıfır olamaz. Lütfen geçerli pay değerleri giriniz.');
+                    return;
+                }
+                
+                const calculatedResults = mirascilar.map(m => {
+                    const pay = parseFloat(m.initialPay) || 0;
+                    const payda = parseFloat(m.initialPayda) || 1;
+
+                    // Tescile Esas Hisse: Taşınmaz üzerinde muris payının ve mirasçının o miras içindeki payının çarpımı
+                    const tescileEsasDecimal = murisDecimalShare * (pay / payda);
+                    
+                    // toFraction artık sadeleştirilmiş bir obje döndürüyor
+                    const simplifiedTescileEsas = toFraction(tescileEsasDecimal);
+
+                    // Yüzölçümü hesaplaması: Taşınmazın Yüzölçümü (m²) * (Az Sadeleşmiş Hali Pay / Az Sadeleşmiş Hali Payda)
+                    let mirasciYuzolcumu = 0;
+                    if (currentTasinmazYuzolcumu > 0 && simplifiedTescileEsas.denominator !== 0) {
+                        mirasciYuzolcumu = currentTasinmazYuzolcumu * (simplifiedTescileEsas.numerator / simplifiedTescileEsas.denominator);
+                    }
+
+                    return {
+                        name: m.name || "-",
+                        anaPay: `${pay}/${payda}`,
+                        ondalikPay: (pay / payda).toFixed(15), // 15 basamak
+                        kesirPayi: `${toFraction(pay / payda).numerator}/${toFraction(pay / payda).denominator}`, // Veraset belgesindeki kesri gösteriyoruz
+                        tescileEsasHisse: `${simplifiedTescileEsas.numerator}/${simplifiedTescileEsas.denominator}`,
+                        azSadelesmisHali: `${simplifiedTescileEsas.numerator}/${simplifiedTescileEsas.denominator}`, // Tescile esas hisse ile aynı olmalı
+                        yuzolcumu: mirasciYuzolcumu.toFixed(2) // 2 basamak
+                    };
+                });
+                setResults(calculatedResults);
+                setShowResults(true);
+                setPrintReady(true);
+                setExcelReady(true); // Hesaplama başarılıysa Excel butonu aktif olsun
+            };
+
+            const handlePrint = () => {
+                window.print();
+            };
+
+            const handleExportExcel = () => {
+                if (!results.length) {
+                    setErrorMessage('Excel\'e aktarılacak sonuç bulunmamaktadır. Lütfen önce hesaplama yapınız.');
+                    return;
+                }
+
+                // Genel Bilgiler
+                const generalInfoHeaders = [
+                    'Ada-Parsel No', 
+                    'Taşınmazın Yüzölçümü (m²)', 
+                    'Muris Hissesi', 
+                    'Murisin Taşınmaz Üzerindeki Hissesi Yüzölçümü (m²)'
+                ];
+                const generalInfoData = [
+                    adaParselNo, 
+                    tasinmazinYuzolcumu, 
+                    `${murisPay}/${murisPayda}`, 
+                    murisGercekHissesiYuzolcumu.toFixed(2)
+                ];
+
+                // Mirasçı Giriş Tablosu için başlıklar ve veriler
+                const mirasciTableHeaders = [
+                    "İsim-Soyisim",
+                    "PAY",
+                    "PAYDA",
+                    "Anlık Alan (m²)"
+                ];
+                const mirasciTableData = mirascilar.map(m => [
+                    m.name,
+                    m.initialPay,
+                    m.initialPayda,
+                    m.calculatedYuzolcumu
+                ]);
+
+                // Sonuç tablosu başlıkları
+                const tableHeaders = [
+                    "Mirasçı Adı", 
+                    "Ana Pay (Pay/Payda)", 
+                    "Ondalık Pay", 
+                    "Kesir Payı", 
+                    "Tescile Esas Hisse (Ada-Parselde)", 
+                    "Az Sadeleşmiş Hali", 
+                    "Yüzölçümü (m²)"
+                ];
+                
+                // Sonuç tablosu verileri
+                const tableData = results.map(row => [
+                    row.name,
+                    row.anaPay,
+                    row.ondalikPay,
+                    row.kesirPayi,
+                    row.tescileEsasHisse,
+                    row.azSadelesmisHali,
+                    row.yuzolcumu
+                ]);
+
+                // Excel çalışma sayfası için veri yapısı
+                let data = [
+                    ['İntikal Hesaplama Sonuçları'], // Ana başlık
+                    [], // Boş satır
+                    ['Genel Bilgiler'], // Genel bilgiler başlığı
+                    generalInfoHeaders, // Genel bilgiler başlık satırı
+                    generalInfoData, // Genel bilgiler veri satırı
+                    [], // Boş satır
+                    ['Veraset Belgesindeki Hisseler (Giriş Verileri)'], // Yeni: Mirasçı giriş başlığı
+                    mirasciTableHeaders, // Mirasçı giriş tablosu başlıkları
+                    ...mirasciTableData, // Mirasçı giriş tablosu verileri
+                    [], // Boş satır
+                    ['Hesaplama Sonuçları'], // Mirasçı sonuçları başlığı
+                    tableHeaders, // Tablo başlıkları
+                    ...tableData // Tablo verileri
+                ];
+
+                const ws = XLSX.utils.aoa_to_sheet(data);
+
+                // Hücre genişliklerini ayarlama
+                ws['!cols'] = [
+                    {wch: 25}, // Mirasçı Adı
+                    {wch: 20}, // Ana Pay (Giriş veya Çıkış)
+                    {wch: 20}, // Payda (Giriş) / Ondalık Pay (Çıkış)
+                    {wch: 20}, // Anlık Alan (Giriş) / Kesir Payı (Çıkış)
+                    {wch: 30}, // Tescile Esas Hisse
+                    {wch: 25}, // Az Sadeleşmiş Hali
+                    {wch: 20}  // Yüzölçümü (Çıkış)
+                ];
+
+                // Başlıkları kalın ve renkli yapmak için stil ekleme
+                const commonHeaderStyle = { font: { bold: true }, fill: { fgColor: { rgb: "FFD0DCE7" } } }; // Açık mavi arka plan
+                const mainTitleStyle = { font: { bold: true, sz: 14 } };
+                const sectionTitleStyle = { font: { bold: true, sz: 12 }, fill: { fgColor: { rgb: "FFE0E7ED" } } }; // Gri arka plan
+
+                // A1: "İntikal Hesaplama Sonuçları"
+                if (ws['A1']) ws['A1'].s = mainTitleStyle;
+                
+                // Genel Bilgiler bölümü
+                if (ws['A3']) ws['A3'].s = sectionTitleStyle; // "Genel Bilgiler" başlığı
+                if (ws['A4']) { // Genel Bilgiler tablosunun başlık satırı
+                    ['A','B','C','D'].forEach(col => {
+                        if (ws[col + '4']) ws[col + '4'].s = commonHeaderStyle;
+                    });
+                }
+
+                // Mirasçı Giriş Verileri bölümü (Yeni)
+                let currentRow = 7; // Başlangıç satırı: "Veraset Belgesindeki Hisseler (Giriş Verileri)"
+                if (ws['A' + currentRow]) ws['A' + currentRow].s = sectionTitleStyle; 
+                
+                currentRow++; // Başlık satırı
+                if (ws['A' + currentRow]) { 
+                    ['A','B','C','D'].forEach(col => { // Mirasçı giriş başlıkları A,B,C,D
+                        if (ws[col + currentRow]) ws[col + currentRow].s = commonHeaderStyle;
+                    });
+                }
+
+                // Sonuçlar bölümü
+                // Mirasçı giriş tablosu veri satırlarının bitiş satırını bul
+                currentRow += mirascilar.length + 2; // +2 boş satır ve Mirasçı Sonuçları başlığı için
+                if (ws['A' + currentRow]) ws['A' + currentRow].s = sectionTitleStyle; // "Hesaplama Sonuçları" başlığı
+
+                currentRow++; // Tablo başlıkları satırı
+                if (ws['A' + currentRow]) { 
+                    ['A','B','C','D','E','F','G'].forEach(col => {
+                        if (ws[col + currentRow]) ws[col + currentRow].s = commonHeaderStyle;
+                    });
+                }
+                
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "İntikal Sonuçları");
+
+                // Dosya adını ada-parsel numarasına göre otomatik oluştur
+                const fileName = `Intikal_Sonuclari_${adaParselNo.replace(/[^a-zA-Z0-9]/g, '_') || 'GENEL'}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+            };
+
+            return (
+                <div className="max-w-5xl mx-auto p-6 space-y-4 bg-gray-100 print-area shadow-lg rounded-lg">
+                    <h1 className="text-3xl font-extrabold text-center text-blue-800 print:text-indigo-800 print:text-4xl print:font-extrabold print:mb-8 print:tracking-tight">
+                        İntikal Hesaplama Programı
+                    </h1>
+                    <p className="text-center text-gray-600 text-md -mt-2 mb-4">
+                        Mehmet AYDOĞDU - Suşehri Tapu Müdürü
+                    </p>
+
+                    {/* Yazdırma için Ada-Parsel No gösterimi (Gizli başlangıçta) */}
+                    <div id="print-ada-parsel" className={`ada-parsel-print no-print-screen ${adaParselNo ? '' : 'hidden'}`}>
+                        <p className="print:font-bold print:text-lg print:text-center print:mb-4">
+                            Ada-Parsel No: {adaParselNo}
+                        </p>
+                    </div>
+
+                    {/* Ana Bilgiler Frame */}
+                    <fieldset className="p-5 border border-gray-300 rounded-lg shadow-sm bg-blue-50"> {/* Renk değiştirildi */}
+                        <legend className="text-lg font-bold text-gray-700 px-3 py-1 bg-gray-100 rounded-md shadow-md">
+                            📝 Ana Bilgiler
+                        </legend>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4"> 
+                            <div>
+                                <label htmlFor="ada_parsel_no_input" className="label">Ada - Parsel No</label>
+                                <input
+                                    type="text"
+                                    id="ada_parsel_no_input"
+                                    className="input input-entry" /* Sarı arka plan */
+                                    placeholder="Örn: 123-456"
+                                    value={adaParselNo}
+                                    onChange={(e) => setAdaParselNo(e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="tasinmazin_yuzolcumu_input" className="label">Taşınmazın Yüzölçümü (m²)</label>
+                                <input
+                                    type="text" 
+                                    id="tasinmazin_yuzolcumu_input"
+                                    className="input input-entry" /* Sarı arka plan */
+                                    placeholder="Örn: 500,00"
+                                    value={tasinmazinYuzolcumu}
+                                    onChange={handleTasinmazinYuzolcumuChange}
+                                    onBlur={handleTasinmazinYuzolcumuBlur}
+                                    onFocus={handleTasinmazinYuzolcumuFocus}
+                                />
+                            </div>
+                        </div>
+
+                        <h2 className="section-title text-gray-700 flex items-center">
+                            🕊️ MURİS (ÖLÜ) HİSSESİ
+                        </h2>
+                        <div className="grid grid-cols-2 gap-5">
+                            <div>
+                                <label htmlFor="muris_pay" className="label required">PAY</label>
+                                <input
+                                    type="number" 
+                                    id="muris_pay"
+                                    className="input input-entry" /* Sarı arka plan */
+                                    placeholder="PAY"
+                                    value={murisPay}
+                                    min="0"
+                                    required
+                                    onChange={(e) => setMurisPay(e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="muris_payda" className="label required">PAYDA</label>
+                                <input
+                                    type="number" 
+                                    id="muris_payda"
+                                    className="input input-entry" /* Sarı arka plan */
+                                    placeholder="PAYDA"
+                                    value={murisPayda}
+                                    min="1"
+                                    required
+                                    onChange={(e) => setMurisPayda(e.target.value)}
+                                />
+                            </div>
+                        </div>
+                        <p className="md:col-span-2 text-sm text-gray-600 mt-3 text-right pr-2">
+                            Murisin Taşınmaz Üzerindeki Hissesi Yüzölçümü: <span id="muris_gercek_hissesi_yuzolcumu" className="font-bold text-blue-700">
+                                {murisGercekHissesiYuzolcumu.toFixed(2)} {/* 2 basamak */}
+                            </span> m²
+                        </p>
+                    </fieldset>
+
+                    {/* Veraset Belgesindeki Hisseler Frame - YENİ TABLO DÜZENİ */}
+                    <fieldset className="p-5 border border-gray-300 rounded-lg shadow-sm bg-green-50"> {/* Renk değiştirildi */}
+                        <legend className="text-lg font-bold text-gray-700 px-3 py-1 bg-gray-100 rounded-md shadow-md">
+                            📜 VERASET BELGESİNDEKİ HİSSELER
+                        </legend>
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200 border border-gray-300 rounded-lg table-auto"> {/* table-auto eklendi */}
+                                <thead className="bg-gray-50">
+                                    <tr>
+                                        <th scope="col">İsim-Soyisim</th>
+                                        <th scope="col" className="required">PAY</th>
+                                        <th scope="col" className="required">PAYDA</th>
+                                        <th scope="col">Anlık Alan (m²)</th>
+                                        <th scope="col" className="w-16"></th> {/* Sil butonu için sabit genişlik */}
+                                    </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                    {mirascilar.map(mirasci => (
+                                        <tr key={mirasci.id}>
+                                            <td>
+                                                <input 
+                                                    type="text" 
+                                                    className="input input-entry text-sm" /* Sarı arka plan */
+                                                    placeholder="Mirasçı Adı" 
+                                                    value={mirasci.name} 
+                                                    onChange={(e) => handleMirascilarChange(mirasci.id, 'name', e.target.value)} 
+                                                />
+                                            </td>
+                                            <td>
+                                                <input 
+                                                    type="number" 
+                                                    className="input input-entry text-sm" /* Sarı arka plan */
+                                                    placeholder="Pay" 
+                                                    value={mirasci.initialPay} 
+                                                    min="0" 
+                                                    required 
+                                                    onChange={(e) => handleMirascilarChange(mirasci.id, 'initialPay', e.target.value)} 
+                                                />
+                                            </td>
+                                            <td>
+                                                <input 
+                                                    type="number" 
+                                                    className="input input-entry text-sm" /* Sarı arka plan */
+                                                    placeholder="Payda" 
+                                                    value={mirasci.initialPayda} 
+                                                    min="1" 
+                                                    required 
+                                                    onChange={(e) => handleMirascilarChange(mirasci.id, 'initialPayda', e.target.value)} 
+                                                />
+                                            </td>
+                                            <td className="calculated-area-cell">
+                                                {mirasci.calculatedYuzolcumu}
+                                            </td>
+                                            <td className="text-center">
+                                                <button 
+                                                    type="button" 
+                                                    className="bg-red-500 text-white rounded-md px-3 py-1 text-sm hover:bg-red-600 transition duration-200"
+                                                    onClick={() => removeMirascilar(mirasci.id)}
+                                                >
+                                                    Sil
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div className="mt-4 text-right">
+                            <button
+                                className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition duration-200 shadow-md"
+                                onClick={addMirascilar}
+                            >
+                                + Mirasçı Ekle
+                            </button>
+                        </div>
+                    </fieldset>
+
+                    {/* Hata Mesajı */}
+                    {errorMessage && (
+                        <div className="bg-red-100 border border-red-400 text-red-700 px-5 py-3 rounded-lg relative mb-4 no-print shadow-md" role="alert">
+                            <strong className="font-bold">Hata!</strong>
+                            <span id="error_text" className="block sm:inline ml-2">{errorMessage}</span>
+                        </div>
+                    )}
+
+                    {/* Hesapla ve Çıktı Al Butonları */}
+                    <div className="text-center my-6 no-print">
+                        <button
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg mr-4 shadow-lg transform hover:scale-105 transition duration-200"
+                            onClick={handleCalculate}
+                        >
+                            <span className="mr-2">🧮</span> Hesapla
+                        </button>
+                        <button
+                            id="print_btn"
+                            disabled={!printReady}
+                            className={`py-3 px-6 rounded-lg shadow-lg transform hover:scale-105 transition duration-200 ${printReady ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-gray-400 text-gray-700 cursor-not-allowed'}`}
+                            onClick={handlePrint}
+                        >
+                            <span className="mr-2">🖨️</span> Çıktı Al (A4)
+                        </button>
+                        <button
+                            id="export_excel_btn"
+                            disabled={!excelReady}
+                            className={`py-3 px-6 rounded-lg ml-4 shadow-lg transform hover:scale-105 transition duration-200 ${excelReady ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-gray-400 text-gray-700 cursor-not-allowed'}`}
+                            onClick={handleExportExcel}
+                        >
+                            <span className="mr-2">📊</span> Excel'e Aktar
+                        </button>
+                    </div>
+
+                    {/* Hesap Makinesi Linki */}
+                    <div className="text-center my-6 no-print">
+                        <a 
+                            href="https://www.google.com/search?q=hesap+makinesi" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="bg-gray-700 hover:bg-gray-800 text-white px-8 py-3 rounded-lg shadow-lg transform hover:scale-105 transition duration-200 inline-flex items-center"
+                        >
+                            <span className="mr-2">🧮</span> Hesap Makinesi Aç
+                        </a>
+                    </div>
+
+                    {/* Hesaplama Sonuçları */}
+                    {showResults && (
+                        <div id="results_area" className="mt-8 p-6 bg-blue-50 rounded-lg shadow-inner border border-blue-200">
+                            <h2 className="text-2xl font-bold text-blue-800 mb-4 border-b pb-2 flex items-center print:text-xl print:font-bold">
+                                📈 Hesaplama Sonuçları
+                            </h2>
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full divide-y divide-blue-200 border border-blue-300 rounded-lg table-auto" id="results_table">
+                                    <thead className="bg-blue-100 print:bg-gray-200">
+                                        <tr>
+                                            <th>Mirasçı Adı</th>
+                                            <th>Ana Pay (Pay/Payda)</th>
+                                            <th>Ondalık Pay</th>
+                                            <th>Kesir Payı</th>
+                                            <th>Tescile Esas Hisse (Ada-Parselde)</th>
+                                            <th>Az Sadeleşmiş Hali</th>
+                                            <th>Yüzölçümü (m²)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="bg-white divide-y divide-blue-100" id="results_tbody">
+                                        {results.map((result, index) => (
+                                            <tr key={index} className="print:text-gray-800">
+                                                <td>{result.name}</td>
+                                                <td>{result.anaPay}</td>
+                                                <td>{result.ondalikPay}</td>
+                                                <td>{result.kesirPayi}</td>
+                                                <td>{result.tescileEsasHisse}</td>
+                                                <td>{result.azSadelesmisHali}</td>
+                                                <td>{result.yuzolcumu}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* --- KESİR SADELEŞTİRİCİ PROGRAMI --- */}
+                    <div className="mt-12 p-6 rounded-lg shadow-inner border border-gray-200 bg-purple-50"> {/* Renk değiştirildi */}
+                        <h2 className="text-2xl font-bold text-gray-800 mb-4 border-b border-gray-300 pb-2 flex items-center">
+                            ➗ Kesir Sadeleştirici (Yardımcı Araç)
+                        </h2>
+                        <FractionSimplifier />
+                    </div>
+
+                    <div className="mt-10 text-center text-gray-600 text-sm italic border-t pt-6 border-gray-200 print-footer">
+                        <div className="flex justify-center items-center mb-2">
+                            <span className="text-gray-400 mx-3 text-2xl">◆</span> 
+                        </div>
+                        <p>Bu program, Mehmet AYDOĞDU tarafından hazırlanmıştır.</p>
+                        <p>Suşehri Tapu Müdürü</p>
+                        <p className="mt-2 text-md text-red-600 font-extrabold animate-pulse">
+                            🚨 Yapılan Hesaplamaların Doğruluğu Manuel Olarak Kontrol Edilmelidir. 🚨
+                        </p>
+                        <p className="text-xs text-gray-500 mt-1">
+                            Hesaplamalarda ondalık hassasiyet ve kesir sadeleştirmelerinden kaynaklanan küçük farklılıklar olabilir.
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        // Kesir Sadeleştirici Bileşeni
+        function FractionSimplifier() {
+            const [numerator, setNumerator] = useState('');
+            const [denominator, setDenominator] = useState('');
+            const [simplifiedNumerator, setSimplifiedNumerator] = useState('-');
+            const [simplifiedDenominator, setSimplifiedDenominator] = useState('-');
+            const [error, setError] = useState('');
+
+            const handleSimplify = () => {
+                setError('');
+                setSimplifiedNumerator('-');
+                setSimplifiedDenominator('-');
+
+                const num = parseFloat(numerator); 
+                const den = parseFloat(denominator); 
+
+                if (isNaN(num) || isNaN(den) || numerator === '' || denominator === '') {
+                    setError('Lütfen geçerli sayılar giriniz.');
+                    return;
+                }
+                if (den === 0) {
+                    setError('Payda sıfır olamaz.');
+                    return;
+                }
+
+                const simplified = simplifyFraction(num, den);
+                setSimplifiedNumerator(simplified.numerator);
+                setSimplifiedDenominator(simplified.denominator);
+            };
+
+            return (
+                <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label htmlFor="simplify_numerator" className="label">Pay</label>
+                            <input
+                                type="text" 
+                                id="simplify_numerator"
+                                className="input input-entry" /* Sarı arka plan */
+                                placeholder="Payı giriniz"
+                                value={numerator}
+                                onChange={(e) => setNumerator(e.target.value)}
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="simplify_denominator" className="label">Payda</label>
+                            <input
+                                type="text" 
+                                id="simplify_denominator"
+                                className="input input-entry" /* Sarı arka plan */
+                                placeholder="Paydayı giriniz"
+                                value={denominator}
+                                onChange={(e) => setDenominator(e.target.value)}
+                            />
+                        </div>
+                    </div>
+                    {error && (
+                        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded relative text-sm" role="alert">
+                            {error}
+                        </div>
+                    )}
+                    <div className="text-center">
+                        <button
+                            className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded shadow-md transition duration-200"
+                            onClick={handleSimplify}
+                        >
+                            Sadeleştir
+                        </button>
+                    </div>
+                    <div className="text-center mt-4 p-4 bg-gray-100 rounded-md border border-gray-200 shadow-sm">
+                        <p className="text-lg font-semibold text-gray-700">Sadeleşmiş Hali:</p>
+                        <p className="text-3xl font-extrabold text-gray-900 mt-2">
+                            {simplifiedNumerator} / {simplifiedDenominator}
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        // React bileşenlerini DOM'a render et
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>

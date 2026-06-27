@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emlak Beyan Değeri Hesaplama Aracı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* Global box-sizing for consistent layout */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        /* Custom Color Palette - Professional & Clean Theme with Dark Blue & Orange */
+        :root {
+            --color-primary-blue: #1A2A4F; /* Dark Blue */
+            --color-primary-dark-blue: #0E1B32; /* Even darker blue for gradients/hover */
+            --color-accent-orange: #FF8C00; /* Orange */
+            --color-accent-orange-rgb: 255, 140, 0;
+            --color-background-light: #F8F9FA; /* Very light gray, almost white */
+            --color-card-background: #FFFFFF; /* Pure white for cards */
+            --color-text-dark: #343A40; /* Dark gray for main text */
+            --color-text-medium: #6C757D; /* Medium gray for labels/subtitles */
+            --color-text-light: #ADB5BD; /* Light gray for placeholders/footer */
+            --color-border-light: #DEE2E6; /* Light gray for borders */
+            --color-input-background: #F0F2F5; /* Light gray for input background - editable */
+            --color-input-border-focus: #1A2A4F; /* Dark blue for input focus border */
+            --color-error-red: #DC3545; /* Bootstrap Red */
+            --color-readonly-bg: #E9ECEF; /* Light gray for readonly background */
+            --color-readonly-border: #CED4DA; /* Slightly darker gray for readonly border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-background-light);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 8rem 1.5rem 2.5rem 1.5rem;
+            position: relative;
+            color: var(--color-text-dark); /* Default text color for body */
+        }
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 96rem;
+            gap: 2.5rem;
+        }
+        .header-section {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .header-section h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: transparent;
+            background-image: linear-gradient(to right, var(--color-primary-dark-blue), var(--color-primary-blue)); /* Blue gradient */
+            -webkit-background-clip: text;
+            background-clip: text;
+            transition: background-position 0.5s ease-in-out;
+            background-size: 200% auto;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+        .header-section h1:hover {
+            background-position: right center;
+        }
+        .header-section p {
+            font-size: 1.25rem;
+            color: var(--color-text-medium);
+        }
+        .cards-container {
+            display: flex;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+        .card {
+            background-color: var(--color-card-background);
+            border-radius: 1rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08), 0 6px 6px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            flex: 1;
+            min-width: 340px;
+            border: 1px solid var(--color-border-light);
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at top left, rgba(26, 42, 79, 0.03), transparent 70%); /* Subtle blue glow using RGB from var --color-primary-blue */
+            transition: opacity 0.5s ease;
+            opacity: 0;
+            z-index: 0;
+        }
+        .card:hover::before {
+            opacity: 1;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12), 0 8px 8px rgba(0, 0, 0, 0.08);
+        }
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.8rem;
+            text-align: center;
+            border-bottom: 2px solid;
+            padding-bottom: 0.8rem;
+            position: relative;
+            z-index: 1;
+        }
+        .section-title.orange-title {
+            color: var(--color-primary-blue);
+            border-color: var(--color-accent-orange);
+        }
+        .section-title.dark-blue-title {
+            color: var(--color-accent-orange);
+            border-color: var(--color-primary-blue);
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+            position: relative;
+            z-index: 1;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--color-text-medium);
+            margin-bottom: 0.6rem;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--color-border-light);
+            font-size: 1rem;
+            color: var(--color-text-dark);
+            background-color: var(--color-input-background);
+            transition: all 0.2s ease-in-out;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        /* Style for editable input fields */
+        .input-field:not([readonly]) {
+            background-color: var(--color-card-background);
+            border-color: var(--color-primary-blue);
+            color: var(--color-text-dark);
+            box-shadow: 0 0 0 3px rgba(26, 42, 79, 0.2); /* Using RGB from var --color-primary-blue */
+        }
+        .input-field:not([readonly]):hover {
+            border-color: var(--color-primary-dark-blue);
+            box-shadow: 0 0 0 4px rgba(26, 42, 79, 0.3); /* Using RGB from var --color-primary-blue */
+        }
+        .input-field:not([readonly]):focus {
+            outline: none;
+            border-color: var(--color-primary-dark-blue);
+            box-shadow: 0 0 0 5px rgba(26, 42, 79, 0.4); /* Using RGB from var --color-primary-blue */
+            background-color: var(--color-card-background);
+        }
+        .input-field[readonly] {
+            background-color: var(--color-readonly-bg); /* Light gray for readonly */
+            color: var(--color-text-medium); /* Medium gray for readonly text */
+            cursor: default;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1); /* Slightly more prominent inset shadow */
+            border-color: var(--color-readonly-border); /* Lighter border for readonly */
+        }
+        .fraction-inputs {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+        .fraction-inputs .input-field {
+            flex: 1;
+        }
+        .fraction-separator {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--color-primary-blue);
+        }
+        .currency-symbol {
+            font-size: 1rem;
+            color: var(--color-text-medium);
+            font-weight: 600;
+            margin-left: 0.4rem;
+        }
+        .clear-button {
+            width: 100%;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            background-color: #6C757D;
+            color: #FFFFFF; /* Changed to direct white as var is only defined for dark blue */
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            margin-top: 1.5rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: none;
+            position: relative;
+            z-index: 1;
+        }
+        .clear-button:hover {
+            background-color: #5A6268;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        .footer-section {
+            width: 100%;
+            max-width: 80rem;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--color-border-light);
+            text-align: center;
+            color: var(--color-text-light);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .footer-section p {
+            margin-bottom: 0.6rem;
+        }
+        .footer-section .contact-info {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--color-primary-blue);
+            margin-top: 0.8rem;
+        }
+        .footer-section .contact-info span {
+            font-weight: 700;
+            text-shadow: none;
+        }
+        .footer-section .author-name {
+            color: var(--color-primary-dark-blue);
+            font-weight: 800;
+            text-shadow: none;
+        }
+        .footer-section .orange-text {
+            color: var(--color-accent-orange);
+        }
+
+        /* Logo Styling */
+        .logo-container {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            transform: none;
+            z-index: 20;
+            background: linear-gradient(45deg, var(--color-primary-blue), var(--color-primary-dark-blue));
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.6rem;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .logo-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .logo-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #FFFFFF; /* Changed to direct white as var is only defined for dark blue */
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            letter-spacing: 0.03em;
+            background-image: none;
+            -webkit-background-clip: unset;
+            background-clip: unset;
+        }
+        .profile-image {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--color-accent-orange);
+            box-shadow: 0 0 6px rgba(var(--color-accent-orange-rgb), 0.4);
+        }
+
+        /* Custom Alert/Message Box */
+        .message-box {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+        }
+        .message-box-content {
+            background-color: var(--color-card-background);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            max-width: 24rem;
+            width: 100%;
+            text-align: center;
+        }
+        .message-box-content p {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--color-text-dark);
+            margin-bottom: 1rem;
+        }
+        .message-box-content button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            background-color: var(--color-primary-blue);
+            color: #FFFFFF; /* Changed to direct white as var is only defined for dark blue */
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .message-box-content button:hover {
+            background-color: var(--color-primary-dark-blue);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 5rem 0.8rem 1.5rem 0.8rem;
+            }
+            .cards-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .card {
+                width: 100%;
+                max-width: 450px;
+                padding: 1.8rem;
+            }
+            .header-section h1 {
+                font-size: 2.2rem;
+            }
+            .section-title {
+                font-size: 1.5rem;
+            }
+            .clear-button {
+                font-size: 1rem;
+                padding: 0.75rem 1.2rem;
+            }
+            .logo-container {
+                top: 1rem;
+                left: 1rem;
+                padding: 0.4rem 0.8rem;
+                flex-direction: row;
+                align-items: center;
+                gap: 0.4rem;
+            }
+            .logo-text {
+                font-size: 1.1rem;
+            }
+            .profile-image {
+                width: 35px;
+                height: 35px;
+            }
+        }
+
+        /* New styles for connected cards */
+        .connected-cards-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem; /* Slightly smaller gap between connected cards */
+            padding: 1.5rem;
+            border: 1px solid var(--color-border-light);
+            border-radius: 1rem;
+            background-color: rgba(26, 42, 79, 0.02); /* Very subtle blue tint */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); /* Lighter shadow for the group */
+            flex: 2; /* Allow it to take more space if available */
+            min-width: 340px; /* Ensure it's not too small on small screens */
+            align-items: flex-start; /* Align cards at the top */
+        }
+
+        /* Adjust individual card flex within the group */
+        .connected-cards-group .card {
+            flex: 1;
+            min-width: 300px; /* Adjust min-width for cards inside the group */
+            border: none; /* Remove individual card borders as group has one */
+            box-shadow: none; /* Remove individual card shadows as group has one */
+            padding: 1.5rem; /* Adjust padding for inner cards */
+            background-color: var(--color-card-background); /* Ensure card background is white */
+        }
+        /* Ensure card hover effect still works */
+        .connected-cards-group .card:hover {
+             transform: translateY(-3px); /* Slightly less pronounced hover for internal cards */
+             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08); /* Lighter shadow on hover */
+        }
+
+        @media (max-width: 768px) {
+            .connected-cards-group {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            .connected-cards-group .card {
+                width: 100%;
+                min-width: unset; /* Reset min-width for full width on mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="logo-container">
+        <img src="https://placehold.co/50x50/cccccc/333333?text=Profil" alt="Mehmet AYDOĞDU" class="profile-image" onerror="this.onerror=null;this.src='https://placehold.co/50x50/cccccc/333333?text=Profil';">
+        <h2 class="logo-text">
+            Mehmet AYDOĞDU Paylaşım Sayfası
+        </h2>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header-section">
+            <h1>Emlak Beyan Değeri Hesaplama Aracı</h1>
+            <p>Kısmi hisse emlak beyan değerinden tüm taşınmazın değerini veya tüm taşınmazın değerinden hissedar payını hesaplayın.</p>
+        </div>
+
+        <div class="cards-container">
+            <!-- Connected group for Kısmi Hissenin Bilgileri and Yeni Verilecek Hisse Bilgileri -->
+            <div class="connected-cards-group">
+                <div class="card">
+                    <h2 class="section-title orange-title">Kısmi Hissenin Bilgileri</h2>
+
+                    <div class="form-group">
+                        <label for="kısmi_beyan_degeri">Kısmi Hissenin Emlak Beyan Değeri:</label>
+                        <div style="display: flex; align-items: center;">
+                            <input type="text" id="kısmi_beyan_degeri" class="input-field" placeholder="Değeri Giriniz (TL)"
+                                   onfocus="this.value = unformatNumber(this.value);"
+                                   onblur="let val = unformatNumber(this.value); if (val === '' || parseFloat(val) === 0) { this.value = ''; } else { this.value = formatNumberWithSpaces(parseFloat(val)); }"
+                                   onkeyup="formatInputLive(this);">
+                            <span class="currency-symbol">TL</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="kısmi_pay_pay">Kısmi Hissenin Payı:</label>
+                        <div class="fraction-inputs">
+                            <input type="number" id="kısmi_pay_pay" class="input-field" placeholder="Pay" value="1" min="1">
+                            <span class="fraction-separator">/</span>
+                            <input type="number" id="kısmi_pay_payda" class="input-field" placeholder="Payda" value="1" min="1">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="calculated_tum_beyan_degeri">Hesaplanan Tüm Taşınmazın Beyan Değeri:</label>
+                        <div style="display: flex; align-items: center;">
+                            <input type="text" id="calculated_tum_beyan_degeri" class="input-field" readonly placeholder="Hesaplanan Değer">
+                            <span class="currency-symbol">TL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title dark-blue-title">Yeni Verilecek Hisse Bilgileri</h2>
+
+                    <div class="form-group">
+                        <label for="yeni_hisse_pay">Yeni Verilecek Hissenin Payı:</label>
+                        <div class="fraction-inputs">
+                            <input type="number" id="yeni_hisse_pay" class="input-field" placeholder="Yeni Pay" value="1" min="1">
+                            <span class="fraction-separator">/</span>
+                            <input type="number" id="yeni_hisse_payda" class="input-field" placeholder="Yeni Payda" value="1" min="1">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="yeni_hisse_beyan_degeri">Yeni Hissenin Emlak Beyan Değeri:</label>
+                        <div style="display: flex; align-items: center;">
+                            <input type="text" id="yeni_hisse_beyan_degeri" class="input-field" readonly placeholder="Hesaplanan Yeni Hisse Değeri">
+                            <span class="currency-symbol">TL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title orange-title">Tüm Taşınmazdan Hissedarın Değeri</h2>
+
+                <div class="form-group">
+                    <label for="manual_tum_beyan_degeri">Taşınmazın Tüm Beyan Değeri (TL):</label>
+                    <div style="display: flex; align-items: center;">
+                        <input type="text" id="manual_tum_beyan_degeri" class="input-field" placeholder="Tüm Değeri Giriniz (TL)"
+                               onfocus="this.value = unformatNumber(this.value);"
+                               onblur="let val = unformatNumber(this.value); if (val === '' || parseFloat(val) === 0) { this.value = ''; } else { this.value = formatNumberWithSpaces(parseFloat(val)); }"
+                               onkeyup="formatInputLive(this);">
+                        <span class="currency-symbol">TL</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="hissedar_pay">Hissedarın Hisse Payı:</label>
+                    <div class="fraction-inputs">
+                        <input type="number" id="hissedar_pay" class="input-field" placeholder="Pay" value="1" min="1">
+                        <span class="fraction-separator">/</span>
+                        <input type="number" id="hissedar_payda" class="input-field" placeholder="Payda" value="1" min="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="hissedar_beyan_degeri">Hissedarın Emlak Beyan Değeri:</label>
+                    <div style="display: flex; align-items: center;">
+                        <input type="text" id="hissedar_beyan_degeri" class="input-field" readonly placeholder="Hesaplanan Hissedar Değeri">
+                        <span class="currency-symbol">TL</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button id="clear_button" class="clear-button" type="button">TEMİZLE</button>
+
+        <div class="note-section">
+            <p><strong>Not:</strong> Lütfen gerekli tüm giriş alanlarını doldurunuz. Alanları boş bırakmak hesaplama yapmayacaktır.</p>
+        </div>
+
+        <div class="footer-section">
+            <p>Bu hesaplama aracı, emlak beyan değerleri ile ilgili farklı senaryoları desteklemek amacıyla hazırlanmıştır.</p>
+            <p class="contact-info">Hazırlayan: <span class="author-name">Mehmet AYDOĞDU</span> - <span class="font-bold orange-text">Suşehri Tapu Müdürü</span></p>
+            <p class="contact-info">Görüş-Öneri ve Şikayet İçin İp: <span class="font-bold orange-text">83461110</span></p>
+            <p>&copy; 2025 Tüm Hakları Saklıdır.</p>
+        </div>
+    </div>
+
+    <div id="messageBox" class="message-box hidden">
+        <div class="message-box-content">
+            <p id="messageText"></p>
+            <button id="closeMessage">Tamam</button>
+        </div>
+    </div>
+
+    <script>
+        // Custom Message Box Functions
+        function showMessage(message) {
+            document.getElementById('messageText').textContent = message;
+            document.getElementById('messageBox').classList.remove('hidden');
+        }
+
+        document.getElementById('closeMessage').addEventListener('click', function() {
+            document.getElementById('messageBox').classList.add('hidden');
+        });
+
+        /**
+         * Sayıları binlik ayıracı (boşluk) ve ondalık basamakları (virgül) ile formatlar.
+         * Örn: 1234567.89 -> 1 234 567,89
+         * @param {number} num - Formatlanacak sayı.
+         * @returns {string} Formatlanmış sayı.
+         */
+        function formatNumberWithSpaces(num) {
+            if (typeof num !== 'number' || isNaN(num) || !isFinite(num)) {
+                return ''; // Geçersiz veya sonsuz sayıları boş döndür
+            }
+            // Türkiye yerel ayarları için binlik ayıracı nokta, ondalık ayıracı virgül
+            let formatted = num.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            // Noktaları boşluk ile değiştir (binlik ayıracı için)
+            formatted = formatted.replace(/\./g, ' ');
+            return formatted;
+        }
+
+        /**
+         * Formatlanmış sayı dizesini hesaplama için kullanılabilir temiz sayıya dönüştürür.
+         * Örn: "1 234 567,89" -> 1234567.89
+         * @param {string} formattedNumStr - Formatlanmış sayı dizesi.
+         * @returns {string} Temizlenmiş sayı dizesi.
+         */
+        function unformatNumber(formattedNumStr) {
+            if (!formattedNumStr) return '';
+            // Boşlukları kaldır (binlik ayıracı) ve virgülü nokta ile değiştir (ondalık ayıracı)
+            return formattedNumStr.replace(/ /g, '').replace(/,/g, '.');
+        }
+
+        /**
+         * Giriş alanına yazılırken canlı olarak sayıyı formatlar (binlik ayraçları).
+         * @param {HTMLInputElement} inputElement - Formatlanacak input elementi.
+         */
+        function formatInputLive(inputElement) {
+            const cursorPosition = inputElement.selectionStart;
+            const originalValue = inputElement.value;
+            const originalLength = originalValue.length;
+
+            // Sadece sayısal karakterleri ve virgülü (ondalık ayıracı için) tut
+            let cleanedValue = originalValue.replace(/[^0-9,]/g, '');
+
+            // Birden fazla virgül varsa ilkini tut, diğerlerini kaldır
+            const commaIndex = cleanedValue.indexOf(',');
+            if (commaIndex !== -1 && cleanedValue.indexOf(',', commaIndex + 1) !== -1) {
+                const parts = cleanedValue.split(',');
+                cleanedValue = parts[0] + ',' + parts.slice(1).join('');
+            }
+
+            // Sayıyı noktasız olarak al (virgülü de geçici olarak nokta yap)
+            let tempValue = cleanedValue.replace(/,/g, '.');
+
+            // Float'a çevrilebiliyorsa formatla
+            if (tempValue === '' || tempValue === '.' || isNaN(parseFloat(tempValue))) {
+                inputElement.value = cleanedValue; // Hatalıysa veya boşsa direkt değeri ata
+                // Cursor pozisyonunu ayarla, eğer sadece temizlik yapıldıysa değişmesin
+                const newLength = inputElement.value.length;
+                inputElement.setSelectionRange(cursorPosition - (originalLength - newLength), cursorPosition - (originalLength - newLength));
+                return;
+            }
+
+            const parts = tempValue.split('.');
+            let integerPart = parts[0];
+            let decimalPart = parts[1] || '';
+
+            // Tam sayı kısmını binlik ayraçlarıyla formatla (boşluk kullanarak)
+            // toLocaleString varsayılan olarak nokta kullanır, sonra boşlukla değiştir
+            integerPart = parseFloat(integerPart).toLocaleString('tr-TR', { maximumFractionDigits: 0 }).replace(/\./g, ' ');
+
+            let formattedValue = integerPart;
+
+            // Eğer ondalık kısım varsa ekle
+            if (commaIndex !== -1) { // Orijinal girişte virgül varsa
+                formattedValue += ',' + decimalPart;
+            } else if (originalValue.endsWith(',')) { // Kullanıcı henüz ondalık yazmadan virgül koyduysa
+                 formattedValue += ',';
+            }
+
+            inputElement.value = formattedValue;
+
+            // İmleç pozisyonunu koru
+            const newLength = formattedValue.length;
+            const lengthDifference = newLength - originalLength;
+            inputElement.setSelectionRange(cursorPosition + lengthDifference, cursorPosition + lengthDifference);
+        }
+
+        // Ana hesaplama fonksiyonu
+        const performCalculation = function() {
+            // Card 1 Inputs/Outputs
+            const kismiBeyanDegeriInput = document.getElementById('kısmi_beyan_degeri');
+            const kismiPayInput = document.getElementById('kısmi_pay_pay');
+            const kismiPaydaInput = document.getElementById('kısmi_pay_payda');
+            const calculatedTumBeyanDegeriOutput = document.getElementById('calculated_tum_beyan_degeri');
+
+            // Card 2 Inputs/Outputs (for new share based on calculated total)
+            const yeniHissePayInput = document.getElementById('yeni_hisse_pay');
+            const yeniHissePaydaInput = document.getElementById('yeni_hisse_payda');
+            const yeniHisseBeyanDegeriOutput = document.getElementById('yeni_hisse_beyan_degeri');
+
+            // Card 3 Inputs/Outputs (for new scenario: total -> share)
+            const manualTumBeyanDegeriInput = document.getElementById('manual_tum_beyan_degeri');
+            const hissedarPayInput = document.getElementById('hissedar_pay');
+            const hissedarPaydaInput = document.getElementById('hissedar_payda');
+            const hissedarBeyanDegeriOutput = document.getElementById('hissedar_beyan_degeri');
+
+            // Clear all outputs initially for independent calculation
+            calculatedTumBeyanDegeriOutput.value = '';
+            yeniHisseBeyanDegeriOutput.value = '';
+            hissedarBeyanDegeriOutput.value = '';
+
+            // Get unformatted values for all inputs
+            const kismiBeyanDegeri = parseFloat(unformatNumber(kismiBeyanDegeriInput.value));
+            const kismiPay = parseFloat(kismiPayInput.value);
+            const kismiPayda = parseFloat(kismiPaydaInput.value);
+
+            const yeniHissePay = parseFloat(yeniHissePayInput.value);
+            const yeniHissePayda = parseFloat(yeniHissePaydaInput.value);
+
+            const manualTumBeyanDegeri = parseFloat(unformatNumber(manualTumBeyanDegeriInput.value));
+            const hissedarPay = parseFloat(hissedarPayInput.value);
+            const hissedarPayda = parseFloat(hissedarPaydaInput.value);
+
+            // --- Calculation Path 1: Kısmi Hisseden Tüm Taşınmaza ve Yeni Hisseye ---
+            // Only perform if primary input and fractions are valid
+            const isPartialPathCalculable = !isNaN(kismiBeyanDegeri) && kismiBeyanDegeri >= 0 &&
+                                            (unformatNumber(kismiBeyanDegeriInput.value) !== '' || kismiBeyanDegeri === 0) &&
+                                            !isNaN(kismiPay) && kismiPay > 0 &&
+                                            !isNaN(kismiPayda) && kismiPayda > 0;
+
+            if (isPartialPathCalculable) {
+                const tumBeyanDegeriCalculated = (kismiBeyanDegeri / kismiPay) * kismiPayda;
+
+                if (!isFinite(tumBeyanDegeriCalculated)) {
+                    // This error is less likely now with initial checks, but keep for robustness
+                    showMessage("Hesaplanan Tüm Taşınmazın Beyan Değeri bir hata ile sonuçlandı. Lütfen kısmi hisse girdilerinizi kontrol edin.");
+                    calculatedTumBeyanDegeriOutput.value = '';
+                } else {
+                    calculatedTumBeyanDegeriOutput.value = formatNumberWithSpaces(tumBeyanDegeriCalculated);
+
+                    // Calculate New Hissenin Emlak Beyan Değeri based on the calculated total
+                    if (!isNaN(yeniHissePay) && yeniHissePay > 0 && !isNaN(yeniHissePayda) && yeniHissePayda > 0) {
+                        const yeniHisseBeyanDegeri = (tumBeyanDegeriCalculated / yeniHissePayda) * yeniHissePay;
+                        if (!isFinite(yeniHisseBeyanDegeri)) {
+                            showMessage("Yeni Hissenin Emlak Beyan Değeri hesaplanırken bir hata oluştu (kısmi hisse bazlı). Lütfen yeni hisse oranını kontrol edin.");
+                            yeniHisseBeyanDegeriOutput.value = '';
+                        } else {
+                            yeniHisseBeyanDegeriOutput.value = formatNumberWithSpaces(yeniHisseBeyanDegeri);
+                        }
+                    } else {
+                        yeniHisseBeyanDegeriOutput.value = ''; // Clear if new share inputs are invalid/empty
+                    }
+                }
+            } else {
+                // If primary inputs are not valid for this path, ensure outputs are cleared
+                calculatedTumBeyanDegeriOutput.value = '';
+                yeniHisseBeyanDegeriOutput.value = '';
+            }
+
+            // --- Calculation Path 2: Tüm Taşınmazdan Hissedarın Değeri ---
+            // Only perform if primary input and fractions are valid
+            const isTotalManualPathCalculable = !isNaN(manualTumBeyanDegeri) && manualTumBeyanDegeri >= 0 &&
+                                                (unformatNumber(manualTumBeyanDegeriInput.value) !== '' || manualTumBeyanDegeri === 0) &&
+                                                !isNaN(hissedarPay) && hissedarPay > 0 &&
+                                                !isNaN(hissedarPayda) && hissedarPayda > 0;
+
+            if (isTotalManualPathCalculable) {
+                const hissedarBeyanDegeri = (manualTumBeyanDegeri / hissedarPayda) * hissedarPay;
+                if (!isFinite(hissedarBeyanDegeri)) {
+                    // This error is less likely now with initial checks, but keep for robustness
+                    showMessage("Hissedarın Emlak Beyan Değeri hesaplanırken bir hata oluştu (tüm değer bazlı). Lütfen hissedar hisse oranını kontrol edin.");
+                    hissedarBeyanDegeriOutput.value = '';
+                } else {
+                    hissedarBeyanDegeriOutput.value = formatNumberWithSpaces(hissedarBeyanDegeri);
+                }
+            } else {
+                // If primary inputs are not valid for this path, ensure outputs are cleared
+                hissedarBeyanDegeriOutput.value = '';
+            }
+        };
+
+        // Tüm alanları temizleyen fonksiyon
+        const clearAllFields = function() {
+            document.getElementById('kısmi_beyan_degeri').value = '';
+            document.getElementById('kısmi_pay_pay').value = '1';
+            document.getElementById('kısmi_pay_payda').value = '1';
+            document.getElementById('calculated_tum_beyan_degeri').value = '';
+
+            document.getElementById('yeni_hisse_pay').value = '1';
+            document.getElementById('yeni_hisse_payda').value = '1';
+            document.getElementById('yeni_hisse_beyan_degeri').value = '';
+
+            document.getElementById('manual_tum_beyan_degeri').value = '';
+            document.getElementById('hissedar_pay').value = '1';
+            document.getElementById('hissedar_payda').value = '1';
+            document.getElementById('hissedar_beyan_degeri').value = '';
+
+            // Temizledikten sonra hesaplamayı tekrar çağır (çıktıları da temizler)
+            performCalculation();
+        };
+
+        // Event Listeners
+        // Anlık hesaplama için tüm ilgili input alanlarına 'input' event listener ekle
+        document.getElementById('kısmi_beyan_degeri').addEventListener('input', performCalculation);
+        document.getElementById('kısmi_pay_pay').addEventListener('input', performCalculation);
+        document.getElementById('kısmi_pay_payda').addEventListener('input', performCalculation);
+
+        document.getElementById('yeni_hisse_pay').addEventListener('input', performCalculation);
+        document.getElementById('yeni_hisse_payda').addEventListener('input', performCalculation);
+
+        // New inputs for manual total calculation
+        document.getElementById('manual_tum_beyan_degeri').addEventListener('input', performCalculation);
+        document.getElementById('hissedar_pay').addEventListener('input', performCalculation);
+        document.getElementById('hissedar_payda').addEventListener('input', performCalculation);
+
+
+        document.getElementById('clear_button').addEventListener('click', clearAllFields);
+
+        // Sayfa yüklendiğinde ilk hesaplamayı yapalım (varsayılan değerlerle)
+        window.onload = performCalculation;
+    </script>
+</body>
+</html>

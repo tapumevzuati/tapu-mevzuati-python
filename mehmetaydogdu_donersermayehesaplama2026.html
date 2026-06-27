@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Döner Sermaye Hesaplama Programı - Modern Versiyon</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            width: 95%;
+            max-width: 1200px;
+            margin: 20px auto;
+            text-align: left;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: -1px;
+        }
+
+        .hazirlayan-bilgisi {
+            text-align: center;
+            font-size: 0.9em;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 25px;
+            padding: 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        fieldset {
+            border: 2px solid #e8e8f0;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+            transition: all 0.3s ease;
+        }
+
+        fieldset:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        legend {
+            font-weight: 700;
+            color: #667eea;
+            padding: 0 15px;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .input-container {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        input[type="number"] {
+            padding: 12px;
+            border: 2px solid #e8e8f0;
+            border-radius: 10px;
+            width: 100px;
+            box-sizing: border-box;
+            font-size: 1.1em;
+            color: #333;
+            text-align: center;
+            appearance: none;
+            -moz-appearance: none;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"]:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: scale(1.05);
+        }
+
+        .result-label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 1.2em;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .result-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .control-button {
+            padding: 10px 15px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            border-radius: 10px;
+            margin: 0 8px;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .control-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .control-button:active {
+            transform: translateY(0);
+        }
+
+        .hesaplama-bilgileri {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            font-size: 0.8em;
+            color: #777;
+            line-height: 1.4;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-gap: 10px 15px;
+        }
+
+        .hesaplama-bilgileri p {
+            margin-bottom: 0;
+        }
+
+        .hesaplama-bilgileri strong {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.8em;
+            color: #777;
+        }
+
+        #toplamTutarLabel {
+            text-align: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .ana-bolum {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .ana-bolum {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        .sol-bolum,
+        .sag-bolum {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-grup-ozel {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .form-grup-ozel label {
+            margin-bottom: 6px;
+            font-size: 0.9em;
+            display: block;
+            text-align: left;
+        }
+
+        .form-grup-ozel .input-container {
+            justify-content: flex-start;
+        }
+
+        #sonuc-bolumu {
+            margin-top: 25px;
+            text-align: right;
+        }
+
+        #donerSermayeBedeliLabel,
+        #ilaveHizmetBedeliLabel {
+            font-weight: 600;
+            justify-content: flex-end;
+            color: #555;
+            font-size: 1.1em;
+        }
+
+        .sonuc-baslik {
+            font-weight: 600;
+            color: #34495e;
+            margin-right: 10px;
+            font-size: 1.1em;
+        }
+
+        .tasinmaz-satir {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .tasinmaz-satir label {
+            margin-right: 10px;
+            flex-shrink: 0;
+            width: auto;
+            font-size: 0.9em;
+        }
+
+        .tasinmaz-input-kontroller {
+            display: flex;
+            align-items: center;
+        }
+
+        .ek-sonuc-satir {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .ek-sonuc-baslik {
+            font-weight: 600;
+            color: #34495e;
+            margin-right: 10px;
+            width: 220px;
+            text-align: left;
+            font-size: 0.9em;
+        }
+
+        .ek-sonuc-label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 1.1em;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-button.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .action-button.secondary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .action-button.danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .history-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .history-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e8e8f0;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .history-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.1);
+        }
+
+        .history-date {
+            font-size: 0.8em;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        .history-values {
+            font-size: 0.9em;
+            color: #333;
+        }
+
+        .history-total {
+            font-weight: 600;
+            color: #e74c3c;
+            margin-top: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Döner Sermaye Hesaplama</h1>
+        <p class="hazirlayan-bilgisi">Suşehri Tapu Müdürü Mehmet AYDOĞDU tarafından hazırlanmıştır. Görüş Öneri Bildirimler için IP:83461110</p>
+        <div class="ana-bolum">
+            <div class="sol-bolum">
+                <fieldset>
+                    <legend>Yöresel Katsayı</legend>
+                    <div class="form-group form-grup-ozel">
+                        <label for="yoreselKatsayiInput">Yöresel Katsayı (1-3):</label>
+                        <div class="input-container">
+                            <button type="button" class="control-button" onclick="kontrolKatsayi(-0.5)">-</button>
+                            <input type="number" id="yoreselKatsayiInput" value="1" min="1" max="3" step="0.5" onchange="validateInput('yoreselKatsayiInput', 1, 3, 0.5); guncelleBedeller()" onkeydown="handleEnter(event)">
+                            <button type="button" class="control-button" onclick="kontrolKatsayi(0.5)">+</button>
+                        </div>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>Satışa Esas Taşınmaz Sayıları</legend>
+                    <div class="form-group form-grup-ozel">
+                        <div class="tasinmaz-satir">
+                            <label for="atTasinmazSayisiInput">AT Taşınmaz Sayısı :</label>
+                            <div class="tasinmaz-input-kontroller">
+                                <button type="button" class="control-button" onclick="kontrolTasinmaz('atTasinmazSayisiInput', -1)">-</button>
+                                <input type="number" id="atTasinmazSayisiInput" value="1" min="1" max="100" onchange="validateInput('atTasinmazSayisiInput', 1, 100, 1); guncelleBedeller()" onkeydown="handleEnter(event)">
+                                <button type="button" class="control-button" onclick="kontrolTasinmaz('atTasinmazSayisiInput', 1)">+</button>
+                            </div>
+                        </div>
+                        <div class="tasinmaz-satir">
+                            <label for="kmTasinmazSayisiInput">Kİ/KM Taşınmaz Sayısı :</label>
+                            <div class="tasinmaz-input-kontroller">
+                                <button type="button" class="control-button" onclick="kontrolTasinmaz('kmTasinmazSayisiInput', -1)">-</button>
+                                <input type="number" id="kmTasinmazSayisiInput" value="1" min="1" max="100" onchange="validateInput('kmTasinmazSayisiInput', 1, 100, 1); guncelleBedeller()" onkeydown="handleEnter(event)">
+                                <button type="button" class="control-button" onclick="kontrolTasinmaz('kmTasinmazSayisiInput', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>Kİ/KM Tesisi</legend>
+                    <div class="form-group form-grup-ozel">
+                        <label for="kmTesisSayisiInput">Kİ/KM Kurulacak Taşınmaz Sayısı :</label>
+                        <div class="input-container">
+                            <button type="button" class="control-button" onclick="kontrolTasinmaz('kmTesisSayisiInput', -1)">-</button>
+                            <input type="number" id="kmTesisSayisiInput" value="0" min="0" max="1000"
+                                onchange="validateInput('kmTesisSayisiInput', 0, 1000, 1); guncelleBedeller()"
+                                onkeydown="handleEnter(event)">
+                            <button type="button" class="control-button" onclick="kontrolTasinmaz('kmTesisSayisiInput', 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="form-group ek-sonuc-satir">
+                        <label class="ek-sonuc-baslik" for="kmDsBedeliLabel">Kİ/KM İçin İlave DS Bedeli:</label>
+                        <label class="ek-sonuc-label" id="kmDsBedeliLabel"></label>
+                    </div>
+                </fieldset>
+            </div>
+            <div class="sag-bolum">
+                <div class="form-group">
+                    <label class="sonuc-baslik" for="donerSermayeBedeliLabel">Müdürlük Döner Sermaye Bedeli:</label>
+                    <label class="result-label" id="donerSermayeBedeliLabel"></label>
+                </div>
+                <div class="form-group">
+                    <label class="sonuc-baslik" for="ilaveHizmetBedeliLabel">İlave Hizmet Bedeli:</label>
+                    <label class="result-label" id="ilaveHizmetBedeliLabel"></label>
+                </div>
+                <div id="sonuc-bolumu">
+                    <label class="sonuc-baslik" for="toplamTutarLabel">Toplam Tahsil Edilecek Döner Sermaye Bedeli:</label>
+                    <label class="result-label" id="toplamTutarLabel"></label>
+                </div>
+            </div>
+        </div>
+        <div class="action-buttons">
+            <button class="action-button primary" onclick="kaydetHesaplama()">
+                Hesaplamayı Kaydet
+            </button>
+            <button class="action-button secondary" onclick="disaAktar()">
+                Dışa Aktar (PDF)
+            </button>
+            <button class="action-button secondary" onclick="gecmisiGoster()">
+                Geçmiş
+            </button>
+            <button class="action-button danger" onclick="temizle()">
+                Temizle
+            </button>
+        </div>
+        <div class="hesaplama-bilgileri">
+            <p><strong>Hesaplama Bilgileri:</strong></p>
+            <p><i>DSB</i> = Döner Sermaye Bedeli</p>
+            <p><i>YK</i> = Yöresel Katsayı</p>
+            <p><i>G</i> = Gösterge (2227.00 TL)</p>
+            <p><i>İG</i> = İlave Gösterge (307.00 TL)</p>
+            <p><i>AT</i> = AT Taşınmaz Sayısı</p>
+            <p><i>KM</i> = Kİ/KM Taşınmaz Sayısı</p>
+            <p><i>DSB</i> = <i>YK</i> x <i>G</i></p>
+            <p>Eğer <i>AT</i> = 1 ve <i>KM</i> = 1 ise, <i>İG</i> = 0</p>
+            <p>Eğer <i>AT</i> > 1 ise, <i>İG</i> = (<i>YK</i> x 307) x (<i>AT</i> - 1)</p>
+            <p>Kİ/KM İçin İlave DS Bedeli = (Kİ/KM Kurulacak Taşınmaz Sayısı - 1) * (307 * Yöresel Katsayı)</p>
+            <p>Eğer Kİ/KM Kurulacak Taşınmaz Sayısı ≤ 1 ise, Kİ/KM İçin İlave DS Bedeli = 0</p>
+            <p>Döner Sermaye Toplam Bedeli = <i>DSB</i> + <i>İG</i> + (Kİ/KM DS Bedeli)</p>
+        </div>
+        <div class="history-section" id="historySection" style="display: none;">
+            <div class="history-title">Hesaplama Geçmişi</div>
+            <div class="history-list" id="historyList"></div>
+            <div class="action-buttons">
+                <button class="action-button danger" onclick="gecmisiTemizle()">
+                    Geçmişi Temizle
+                </button>
+                <button class="action-button primary" onclick="gecmisiGizle()">
+                    Kapat
+                </button>
+            </div>
+        </div>
+        <div class="footer"><p>&copy; 2024 Tüm Hakları Saklıdır.</p></div>
+    </div>
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalHeader">Başlık</div>
+            <div class="modal-body" id="modalBody">İçerik</div>
+            <div class="modal-footer">
+                <button class="action-button primary" onclick="modalKapat()">Kapat</button>
+            </div>
+        </div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script>
+        const BIRIM_FIYAT = 2227.00;
+        const ILAVE_HIZMET_BIRIM_FIYAT = 307.00;
+        const KM_DS_BIRIM_FIYAT = 307.00;
+        let hesaplamaGeçmişi = JSON.parse(localStorage.getItem('hesaplamaGeçmişi')) || [];
+
+        class DönerSermayeHesaplayıcı {
+            constructor() {
+                this.yoreselKatsayi = 1;
+                this.atTasinmazSayisi = 1;
+                this.kmTasinmazSayisi = 1;
+                this.kmTesisSayisi = 0;
+            }
+
+            hesapla() {
+                try {
+                    this.yoreselKatsayi = parseFloat(document.getElementById('yoreselKatsayiInput').value);
+                    this.atTasinmazSayisi = parseInt(document.getElementById('atTasinmazSayisiInput').value);
+                    this.kmTasinmazSayisi = parseInt(document.getElementById('kmTasinmazSayisiInput').value);
+                    this.kmTesisSayisi = parseInt(document.getElementById('kmTesisSayisiInput').value);
+
+                    const donerSermayeBedeli = BIRIM_FIYAT * this.yoreselKatsayi;
+                    let ilaveHizmetBedeli = 0;
+                    let kmDsBedeli = 0;
+
+                    if (this.atTasinmazSayisi > 1) {
+                        ilaveHizmetBedeli = (this.yoreselKatsayi * ILAVE_HIZMET_BIRIM_FIYAT) * (this.atTasinmazSayisi - 1);
+                    }
+                    if (this.kmTasinmazSayisi > 1) {
+                        ilaveHizmetBedeli += donerSermayeBedeli * (this.kmTasinmazSayisi - 1);
+                    }
+                    if (this.kmTesisSayisi > 1) {
+                        kmDsBedeli = (this.kmTesisSayisi - 1) * (KM_DS_BIRIM_FIYAT * this.yoreselKatsayi);
+                    }
+
+                    const toplamTutar = donerSermayeBedeli + ilaveHizmetBedeli + kmDsBedeli;
+
+                    document.getElementById('donerSermayeBedeliLabel').textContent = donerSermayeBedeli.toFixed(2) + " TL";
+                    document.getElementById('ilaveHizmetBedeliLabel').textContent = ilaveHizmetBedeli.toFixed(2) + " TL";
+                    document.getElementById('kmDsBedeliLabel').textContent = kmDsBedeli.toFixed(2) + " TL";
+                    document.getElementById('toplamTutarLabel').textContent = toplamTutar.toFixed(2) + " TL";
+
+                    return {
+                        donerSermayeBedeli,
+                        ilaveHizmetBedeli,
+                        kmDsBedeli,
+                        toplamTutar
+                    };
+                } catch (error) {
+                    this.hataGöster('Hesaplama sırasında hata oluştu: ' + error.message);
+                    return null;
+                }
+            }
+
+            kaydet() {
+                const sonuç = this.hesapla();
+                if (!sonuç) return;
+
+                const kayıt = {
+                    id: Date.now(),
+                    tarih: new Date().toLocaleString('tr-TR'),
+                    yoreselKatsayi: this.yoreselKatsayi,
+                    atTasinmazSayisi: this.atTasinmazSayisi,
+                    kmTasinmazSayisi: this.kmTasinmazSayisi,
+                    kmTesisSayisi: this.kmTesisSayisi,
+                    ...sonuç
+                };
+
+                hesaplamaGeçmişi.unshift(kayıt);
+                if (hesaplamaGeçmişi.length > 50) {
+                    hesaplamaGeçmişi = hesaplamaGeçmişi.slice(0, 50);
+                }
+                
+                localStorage.setItem('hesaplamaGeçmişi', JSON.stringify(hesaplamaGeçmişi));
+                this.bildirimGöster('✅ Hesaplama başarıyla kaydedildi!');
+            }
+
+            geçmişiGöster() {
+                const historySection = document.getElementById('historySection');
+                const historyList = document.getElementById('historyList');
+                
+                if (hesaplamaGeçmişi.length === 0) {
+                    historyList.innerHTML = '<p style="text-align: center; color: #777;">Henüz kayıtlı hesaplama bulunmuyor.</p>';
+                } else {
+                    historyList.innerHTML = hesaplamaGeçmişi.map(kayıt => `
+                        <div class="history-item" onclick="hesaplamayıYükle(${kayıt.id})">
+                            <div class="history-date">📅 ${kayıt.tarih}</div>
+                            <div class="history-values">
+                                YK: ${kayıt.yoreselKatsayi} | AT: ${kayıt.atTasinmazSayisi} | KM: ${kayıt.kmTasinmazSayisi} | Tes: ${kayıt.kmTesisSayisi}
+                            </div>
+                            <div class="history-total">💰 Toplam: ${kayıt.toplamTutar.toFixed(2)} TL</div>
+                        </div>
+                    `).join('');
+                }
+                
+                historySection.style.display = 'block';
+                historySection.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            geçmişiGizle() {
+                document.getElementById('historySection').style.display = 'none';
+            }
+
+            geçmişiTemizle() {
+                if (confirm('Tüm hesaplama geçmişini silmek istediğinizden emin misiniz?')) {
+                    hesaplamaGeçmişi = [];
+                    localStorage.removeItem('hesaplamaGeçmişi');
+                    this.geçmişiGöster();
+                    this.bildirimGöster('🗑️ Geçmiş başarıyla temizlendi!');
+                }
+            }
+
+            hesaplamayıYükle(id) {
+                const kayıt = hesaplamaGeçmişi.find(k => k.id === id);
+                if (kayıt) {
+                    document.getElementById('yoreselKatsayiInput').value = kayıt.yoreselKatsayi;
+                    document.getElementById('atTasinmazSayisiInput').value = kayıt.atTasinmazSayisi;
+                    document.getElementById('kmTasinmazSayisiInput').value = kayıt.kmTasinmazSayisi;
+                    document.getElementById('kmTesisSayisiInput').value = kayıt.kmTesisSayisi;
+                    
+                    this.hesapla();
+                    this.geçmişiGizle();
+                    this.bildirimGöster('📋 Hesaplama başarıyla yüklendi!');
+                }
+            }
+
+            dışaAktar() {
+                const sonuç = this.hesapla();
+                if (!sonuç) return;
+
+                const içerik = `
+DÖNER SERMAYE HESAPLAMA RAPORU
+===============================
+Tarih: ${new Date().toLocaleString('tr-TR')}
+Hazırlayan: Suşehri Tapu Müdürlüğü
+
+HESAPLAMA PARAMETRELERİ:
+------------------------
+Yöresel Katsayı: ${this.yoreselKatsayi}
+AT Taşınmaz Sayısı: ${this.atTasinmazSayisi}
+Kİ/KM Taşınmaz Sayısı: ${this.kmTasinmazSayisi}
+Kİ/KM Kurulacak Taşınmaz Sayısı: ${this.kmTesisSayisi}
+
+HESAPLAMA SONUÇLARI:
+--------------------
+Müdürlük Döner Sermaye Bedeli: ${sonuç.donerSermayeBedeli.toFixed(2)} TL
+İlave Hizmet Bedeli: ${sonuç.ilaveHizmetBedeli.toFixed(2)} TL
+Kİ/KM İçin İlave DS Bedeli: ${sonuç.kmDsBedeli.toFixed(2)} TL
+TOPLAM TAHSİL EDİLECEK DÖNER SERMAYE BEDELİ: ${sonuç.toplamTutar.toFixed(2)} TL
+
+HESAPLAMA FORMÜLLERİ:
+---------------------
+DSB = YK × G (${BIRIM_FIYAT} TL)
+İG = (YK × 307) × (AT - 1) = (${this.yoreselKatsayi} × 307) × (${this.atTasinmazSayisi} - 1)
+KM DS = (KM Tes - 1) × (307 × YK) = (${this.kmTesisSayisi} - 1) × (307 × ${this.yoreselKatsayi})
+
+Bu rapor Suşehri Tapu Müdürlüğü Döner Sermaye Hesaplama Programı tarafından oluşturulmuştur.
+                `.trim();
+
+                const blob = new Blob([içerik], { type: 'text/plain;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `doner-sermaye-hesaplama-${new Date().toISOString().split('T')[0]}.txt`;
+                link.click();
+                
+                this.bildirimGöster('📄 Rapor başarıyla dışa aktarıldı!');
+            }
+
+            temizle() {
+                if (confirm('Tüm giriş alanlarını temizlemek istediğinizden emin misiniz?')) {
+                    document.getElementById('yoreselKatsayiInput').value = 1;
+                    document.getElementById('atTasinmazSayisiInput').value = 1;
+                    document.getElementById('kmTasinmazSayisiInput').value = 1;
+                    document.getElementById('kmTesisSayisiInput').value = 0;
+                    this.hesapla();
+                    this.bildirimGöster('🧹 Alanlar başarıyla temizlendi!');
+                }
+            }
+
+            bildirimGöster(mesaj) {
+                const toast = document.getElementById('toast');
+                toast.textContent = mesaj;
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+
+            hataGöster(mesaj) {
+                this.bildirimGöster('❌ ' + mesaj);
+            }
+
+            modalGöster(başlık, içerik) {
+                document.getElementById('modalHeader').textContent = başlık;
+                document.getElementById('modalBody').innerHTML = içerik;
+                document.getElementById('modal').style.display = 'block';
+            }
+        }
+
+        const hesaplayıcı = new DönerSermayeHesaplayıcı();
+
+        const hesapla = () => hesaplayıcı.hesapla();
+        const guncelleBedeller = () => hesaplayıcı.hesapla();
+        const kaydetHesaplama = () => hesaplayıcı.kaydet();
+        const gecmisiGoster = () => hesaplayıcı.geçmişiGöster();
+        const gecmisiGizle = () => hesaplayıcı.geçmişiGizle();
+        const gecmisiTemizle = () => hesaplayıcı.geçmişiTemizle();
+        const hesaplamayıYükle = (id) => hesaplayıcı.hesaplamayıYükle(id);
+        const disaAktar = () => hesaplayıcı.dışaAktar();
+        const temizle = () => hesaplayıcı.temizle();
+        const modalKapat = () => document.getElementById('modal').style.display = 'none';
+
+        const kontrolKatsayi = (degisim) => {
+            let input = document.getElementById('yoreselKatsayiInput');
+            let deger = parseFloat(input.value) + degisim;
+            if (deger >= 1 && deger <= 3) {
+                input.value = deger.toFixed(1);
+                validateInput('yoreselKatsayiInput', 1, 3, 0.5);
+                guncelleBedeller();
+            }
+        };
+
+        const kontrolTasinmaz = (inputId, degisim) => {
+            let input = document.getElementById(inputId);
+            let min = parseInt(input.min);
+            let max = parseInt(input.max);
+            let deger = parseInt(input.value) + degisim;
+            if (deger >= min && deger <= max) {
+                input.value = deger;
+                validateInput(inputId, min, max, 1);
+                guncelleBedeller();
+            }
+        };
+
+        const validateInput = (inputId, min, max, step) => {
+            let input = document.getElementById(inputId);
+            let value = parseFloat(input.value);
+            if (value < min) input.value = min;
+            if (value > max) input.value = max;
+            if (step) input.value = Math.round(value / step) * step;
+        };
+
+        const handleEnter = (event) => {
+            if (event.key === 'Enter') {
+                hesapla();
+            }
+        };
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        window.onload = function() {
+            hesapla();
+            if (hesaplamaGeçmişi.length > 0) {
+                console.log(`${hesaplamaGeçmişi.length} adet kayıtlı hesaplama bulundu.`);
+            }
+        };
+    </script>
+</body>
+</html>
